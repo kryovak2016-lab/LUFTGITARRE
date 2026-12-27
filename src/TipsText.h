@@ -3,7 +3,7 @@
 #include "SwtdHelp.h"
 
 static const swtd::TipText kTips[] = {
-    { "OPEN", u8"Every key is a picked string that rings until you let go. Every key you hold keeps sounding, however many there are." },
+    { "OPEN", u8"Every key is a picked string that rings until you let go. Every key you hold keeps sounding: up to six on the strings, ten more beside them." },
     { "PALM MUTE", u8"The hand lies on the bridge: short, round, dry. Recorded so, note by note. The MUTE knob on the guitar says how much hand." },
     { "HARMONIC", u8"A finger only touches the string. Bell-like and high." },
     { "TREMOLO", u8"The pick goes to and fro for as long as you hold the key, at the song's pace." },

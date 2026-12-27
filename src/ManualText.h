@@ -26,7 +26,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "MUTE", "How firmly the hand lies on the strings: up it's a click, down a palm mute that nearly rings. For MUTE and for the muted notes in the patterns." },
     { 'R', "PICKUP", "The switch on the guitar: neck, middle, bridge and the two places in between. Neck is round, bridge is sharp, in between it's glassy." },
     { 'S', "The pearl blocks", "" },
-    { 'R', "OPEN", "Every key is a picked string that rings until you let go. Every key you hold keeps sounding, however many there are." },
+    { 'R', "OPEN", "Every key is a picked string that rings until you let go. Every key you hold keeps sounding: up to six on the strings, ten more beside them." },
     { 'R', "PALM MUTE", "The hand lies on the bridge: short, round, dry. The MUTE knob on the guitar says how much hand." },
     { 'R', "HARMONIC", "A finger only touches the string. Bell-like and high." },
     { 'R', "TREMOLO", "The pick goes to and fro for as long as you hold the key, at the song's pace." },
@@ -70,7 +70,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "SAVE", "Type a name, press Enter: the sound is yours and stays through every update." },
     { 'H', "Good to know", "" },
     { 'R', "SPREAD", "The notes of a chord stand side by side from left to right, each with its own echo. A note on its own stays in the middle." },
-    { 'R', "Bound notes", "In SOLO a held key binds the next one: hammered on, no pick. Without SOLO every key you hold keeps sounding, as many as you like: up to six on the strings, ten more beside them." },
+    { 'R', "Bound notes", "In SOLO a held key binds the next one: hammered on, no pick. Without SOLO every key you hold keeps sounding: up to six on the strings, ten more beside them." },
     { 'R', "Where the strings come from", "A real guitar with three single coils, recorded for this plugin note by note: neck pickup, middle pickup, palm mutes, slides from fret to fret, the pick over dead strings and along one. Harmonics, the other pickups and the amp are computed from them." },
     { 'P', "LUFTGITARRE by swtdr34mz.", "" },
     { 0, nullptr, nullptr }

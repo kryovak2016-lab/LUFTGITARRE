@@ -40,6 +40,8 @@ Freigegeben am 27.12.2026: PR 1 geht als 1.0 raus, sobald der Build (auch Mac un
 
 - Dritte Runde: SLIDE (F0, Klick, MIDI Learn, CC 65/68) klang wie eine schlechte Lap Steel. Jetzt: in den ersten Ton rutscht nie etwas; vom gehaltenen Ton zum naechsten
   geht der Finger ohne neuen Anschlag, auch wenn die Tasten sich nicht ueberlappen (190 ms, `Key::until`). Akkorde rutschen als Ganzes.
+- SLIDE und Akkorde von Hand (Fund der Endpruefung): Finger landen nie gleichzeitig. Bis 45 ms nach dem ersten Ton (25 ms nach einem Slide) ist eine neue Taste ein
+  weiterer Finger mit eigener Saite; ein Akkordwechsel wartet hoechstens 35 ms auf die ganze Hand. `lg_test` spielt 50 Faelle davon.
 - Die Slides sind echte Aufnahmen (`DIR/SLIDES`: tiefes E, A, G, hohes E, 5. zu 6., 7., 9., 12. Bund, nur aufwaerts; abwaerts = dieselben Buende einzeln, vorwaerts, in umgekehrter Reihenfolge. Nicht rueckwaerts abspielen: das Aufsetzen klingt dann falsch herum).
   `bank.py` findet jeden Bund (`frets()`), macht drei Tempi (Pausen auf den Buenden gekuerzt) und traegt jede Strecke 1-7 als eigenen Einstieg ein: kind 6 rauf, 7 runter, LUF3.
   `Guitarist::slide()` waehlt nach Ziel, Saite und Zeit, `takeOver()` blendet phasengleich hinein. Weiter oder zu schnell: `step()` (berechnet) bis kurz davor, dann `later[]`. Palm Mutes nur `step()`.

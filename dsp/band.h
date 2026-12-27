@@ -14,14 +14,14 @@ struct Band {
     /* what is about to happen, the second guitarist always a little later */
     struct Act { long long t; int who, what, str, home, art, ch; double note, from; float vel; }; enum { PLUCK, HAMMER, GLIDE, DAMP, HUSH, FINGER, STRIKE }; static constexpr int NA = 384; Act acts[NA]; int na = 0; long long now = 0;
     struct Key { bool down = false, kept = false; int str = -1, ch = 1, art = OPEN; float vel = 0; int order = 0; long long until = 0; } key[128]; int order = 0, lingers = 0; long long lastAt = 0;      /* until: let go while the finger slides, the string waits a moment for the next key */
-    struct New { int note, ch; float vel; }; New fresh[12]; int nf = 0, gather = 0; bool foot = false, slide = false, ring = false; int artNow = OPEN, artBefore = OPEN, lowHeld = -1; bool lowUsed = false; int lastKey = -1; float lastVel = 0; double lastNote = 0;
+    struct New { int note, ch; float vel; }; New fresh[NS]; int nf = 0, gather = 0; bool whole = false, glid = false; bool foot = false, slide = false, ring = false; int artNow = OPEN, artBefore = OPEN, lowHeld = -1; bool lowUsed = false; int lastKey = -1; float lastVel = 0; double lastNote = 0;
     struct Trem { bool on = false; int note = 0, str = 0, ch = 1, n = 0; float vel = 0; long long next = 0; } trem[NS];
-    int patHeld = -1; int stepAt = -1; double beat = 0; bool playing = false; static constexpr int NC = 12; int chord[NC] = {}, nchord = 0, oneKey = -1; bool chordNew = false; long long idle = 0; int strFor[NC] = {}, patArt = 0; int home[NS] = { 0, 1, 2, 3, 4, 5 }; int together[12] = {}, ntog = 0; long long togAt = -100000;
+    int patHeld = -1; int stepAt = -1; double beat = 0; bool playing = false; static constexpr int NC = NS; int chord[NC] = {}, nchord = 0, oneKey = -1; bool chordNew = false; long long idle = 0; int strFor[NC] = {}, patArt = 0; int home[NS] = { 0, 1, 2, 3, 4, 5 }; int together[NS] = {}, ntog = 0; long long togAt = -100000, gripAt = -100000, came = 0;
     Shown shown[6]; std::atomic<int> lampStep { -1 }, lampArt { OPEN }, lampSlot { 0 }; std::atomic<float> knock { 0 }; float thump = 0, thK = .999f; Biq body[2];
     bool any = false; float dbl = 0, wide = 0; int boxed = -1; long long struck = 0;
     void prepare(Tank *t)
     {
-        tank = t; for (int i = 0; i < 2; i++) { g[i].prepare(t, 1234u + 777u * (unsigned)i); front[i].prepare(); amp[i].prepare(i ? 1.05f : .97f); } behind.prepare(); body[0].set(Biq::LOW, 210, 2.2); body[1].set(Biq::BELL, 420, 3, 9); for (auto &b : body) b.clear(); r.s = 99; na = nf = 0; now = 0; scratched = togAt = struck = -100000; lastAt = 0; ntog = 0; boxed = -1; scratchDown = false; quiet(); knobs(true);
+        tank = t; for (int i = 0; i < 2; i++) { g[i].prepare(t, 1234u + 777u * (unsigned)i); front[i].prepare(); amp[i].prepare(i ? 1.05f : .97f); } behind.prepare(); body[0].set(Biq::LOW, 210, 2.2); body[1].set(Biq::BELL, 420, 3, 9); for (auto &b : body) b.clear(); r.s = 99; na = nf = 0; now = 0; scratched = togAt = gripAt = struck = -100000; lastAt = 0; ntog = 0; boxed = -1; scratchDown = false; quiet(); knobs(true);
     }
     void quiet() { for (auto &q : key) q = Key(); for (auto &q : trem) q.on = false; for (auto &q : g) { q.hush(); q.vdTo = 0; } na = nf = 0; nchord = 0; playing = false; stepAt = -1; lampStep = -1; foot = slide = ring = false; lowHeld = patHeld = -1; lastKey = -1; }
     void knobs(bool all = false)
@@ -53,7 +53,7 @@ struct Band {
     static float fan(int i, int n) { if (n < 2) return 0; if (n == 2) return i ? .5f : -.5f; if (i == 0) return 0; return (i & 1 ? -1.f : 1.f) * (.35f + .5f * (float)((i + 1) / 2) / (float)(n / 2)); }
     void pan(int s, float p) { if (s >= 0) for (auto &q : g) q.panTo[s] = k.spread ? p : 0.f; }
     /* what is struck within a moment is a chord; a note on its own stays in the middle */
-    void fanOut(int n) { if (now - togAt > 48 * 55) ntog = 0; togAt = now; if (ntog < 12) together[ntog++] = n; std::sort(together, together + ntog); for (int i = 0; i < ntog; i++) pan(key[together[i]].str, fan(i, ntog)); }
+    void fanOut(int n) { if (now - togAt > 48 * 55) ntog = 0; if (!ntog) gripAt = came; togAt = now; if (ntog < NS) together[ntog++] = n; std::sort(together, together + ntog); for (int i = 0; i < ntog; i++) pan(key[together[i]].str, fan(i, ntog)); }
     bool sliding() const { return slide || k.slide; }
     bool alive(int n) { return n >= 0 && key[n].str >= 0 && (key[n].down || key[n].until > now) && g[0].now(key[n].str).on; }
     /* how long the finger takes: a real hand's time, shorter if the notes come quickly or the key is struck hard */
@@ -88,10 +88,10 @@ struct Band {
     /* keys that were let go while the pedal or F#0 held them */
     void release() { if (ring || foot) return; for (int n = 0; n < 128; n++) if (key[n].kept && key[n].until <= now) { key[n].kept = false; key[n].until = 0; if (!key[n].down && key[n].str >= 0 && stringFree(key[n].str)) { both(0, DAMP, key[n].str, 0, key[n].art == HARM ? 4.f : 1.f); } } }
     void pedal(bool d) { foot = d; if (!d) release(); }
-    void on(int n, float vel, int ch) { if (n < 0 || n > 127) return; if (n >= K_SCRAPE && n < K_END) { low(n, true, vel); return; } if (nf < 12) { if (nf == 0) gather = sliding() && ntog > 1 && alive(together[0]) ? 12 : 4; fresh[nf++] = { n, ch, vel }; } }
+    void on(int n, float vel, int ch) { if (n < 0 || n > 127) return; if (n >= K_SCRAPE && n < K_END) { low(n, true, vel); return; } if (nf < NS) { if (nf == 0) { came = now; whole = sliding() && !k.solo && ntog > 1 && now - gripAt > 48 * 45 && alive(together[0]); gather = whole ? 26 : 4; } fresh[nf++] = { n, ch, vel }; if (whole && nf == ntog) gather = std::min(gather, 2); } }      /* fingers never land together: a chord that is about to slide waits for the whole hand, 35 ms at most */
     void off(int n)
     {
-        if (n < 0 || n > 127) return; if (n >= K_SCRAPE && n < K_END) { low(n, false, 0); return; } if (nf) begin();
+        if (n < 0 || n > 127) return; if (n >= K_SCRAPE && n < K_END) { low(n, false, 0); return; } if (nf) { bool mine = !whole; for (int i = 0; i < nf; i++) mine |= fresh[i].note == n; if (mine) begin(); }
         auto &q = key[n]; if (!q.down) return; q.down = false; if (q.str >= 0) trem[q.str].on = trem[q.str].on && trem[q.str].note != n && trem[q.str].on; if (pattern()) { chordNew = true; return; } if (q.str < 0) return;
         const int s = q.str; const bool sounded = n == lastKey; if (sounded) for (int back = 0, m = 0; m < 128; m++) if (key[m].down && key[m].str == s && key[m].order > back) { back = key[m].order; lastKey = m; }
         if (!stringFree(s)) { if (sounded && lastKey != n && key[lastKey].down && key[lastKey].str == s) { const bool sl = sliding() || std::fabs(tuned(lastKey) - tuned(n)) > 4.5; both(0, sl ? GLIDE : HAMMER, s, tuned(lastKey), std::max(.4f, lastVel * .7f), key[lastKey].art, sl ? way(tuned(lastKey) - tuned(n), .8f) : 0, key[lastKey].ch); lastAt = now; lastNote = tuned(lastKey); } return; }      /* pulled off to the key that is still held */
@@ -102,26 +102,26 @@ struct Band {
     bool pattern() const { return k.pattern ? lowHeld < 0 || !lowUsed : patHeld >= 0; }
     void begin()
     {
-        const int n = nf; nf = 0; std::sort(fresh, fresh + n, [](const New &a, const New &b) { return a.note < b.note; }); const int art = artNow; if (lowHeld >= 0) lowUsed = true; if (k.solo && n > 1) { fresh[0] = fresh[n - 1]; }
+        const int n = nf; nf = 0; whole = false; std::sort(fresh, fresh + n, [](const New &a, const New &b) { return a.note < b.note; }); const int art = artNow; if (lowHeld >= 0) lowUsed = true; if (k.solo && n > 1) { fresh[0] = fresh[n - 1]; }
         const int m = k.solo ? 1 : n; if (pattern()) { for (int i = 0; i < n; i++) { auto &q = key[fresh[i].note]; q.down = true; q.str = -1; q.vel = fresh[i].vel; q.order = ++order; q.ch = fresh[i].ch; } chordNew = true; return; }
         unsigned used = 0; if (art == DEAD && m >= 3) { float v = 0; for (int i = 0; i < m; i++) v = std::max(v, fresh[i].vel); strum(true, DEAD, v, 6); }
         /* a chord slides to the next one as a whole, finger by finger */
         if (sliding() && !ring && m > 1 && m == ntog && art <= MUTE && now - togAt > 48 * 55) {
-            int from[12]; bool all = true; for (int i = 0; i < m; i++) { const int o = together[i]; from[i] = alive(o) ? key[o].str : -1; all &= from[i] >= 0; for (int j = 0; j < i; j++) all &= from[j] != from[i]; }
+            int from[NS]; bool all = true; for (int i = 0; i < m; i++) { const int o = together[i]; from[i] = alive(o) ? key[o].str : -1; all &= from[i] >= 0; for (int j = 0; j < i; j++) all &= from[j] != from[i]; }
             if (all) {
                 for (int i = 0; i < m; i++) { const int o = together[i]; const double d = tuned(fresh[i].note) - tuned(o); if (std::fabs(d) > .01) both(0, GLIDE, from[i], tuned(fresh[i].note), fresh[i].vel, 0, way(d, fresh[i].vel)); } for (int i = 0; i < m; i++) { auto &o = key[together[i]]; if (!o.down) { o.kept = false; o.until = 0; o.str = -1; } }
-                for (int i = 0; i < m; i++) { auto &q = key[fresh[i].note]; q.down = true; q.kept = false; q.until = 0; q.str = from[i]; q.ch = fresh[i].ch; q.art = art; q.vel = fresh[i].vel; q.order = ++order; lastKey = fresh[i].note; lastNote = tuned(lastKey); lastVel = q.vel; } lastAt = now; ntog = 0; for (int i = 0; i < m; i++) fanOut(fresh[i].note); return;
+                for (int i = 0; i < m; i++) { auto &q = key[fresh[i].note]; q.down = true; q.kept = false; q.until = 0; q.str = from[i]; q.ch = fresh[i].ch; q.art = art; q.vel = fresh[i].vel; q.order = ++order; lastKey = fresh[i].note; lastNote = tuned(lastKey); lastVel = q.vel; } lastAt = now; ntog = 0; for (int i = 0; i < m; i++) fanOut(fresh[i].note); glid = true; return;
             }
         }
         for (int i = 0; i < m; i++) {
-            const int p = fresh[i].note; const double note = tuned(p); const float vel = fresh[i].vel; auto &q = key[p]; const bool sl = sliding(), held = lastKey >= 0 && lastKey != p && alive(lastKey), near = m == 1 && held && !ring && (sl || k.solo) && std::fabs(note - lastNote) <= (sl ? 24.5 : 12.5) && art <= MUTE, bound = near && (sl || (note - open(key[lastKey].str) > -.6 && note - open(key[lastKey].str) < FRETS + .4)); const double ms = i * (6 + 8 * k.human) * (1.15 - .5 * vel) * (m > 6 ? 5. / (m - 1) : 1.); int s;
-            if (bound && (sl || std::fabs(note - lastNote) > 4.5)) { s = key[lastKey].str; both(ms, GLIDE, s, note, vel, 0, way(note - lastNote, vel)); }
+            const int p = fresh[i].note; const double note = tuned(p); const float vel = fresh[i].vel; auto &q = key[p]; const bool sl = sliding(), held = lastKey >= 0 && lastKey != p && alive(lastKey), hand = !k.solo && held && key[lastKey].down && came - gripAt < 48 * (glid ? 25 : 45), near = m == 1 && held && !hand && !ring && (sl || k.solo) && std::fabs(note - lastNote) <= (sl ? 24.5 : 12.5) && art <= MUTE, bound = near && (sl || (note - open(key[lastKey].str) > -.6 && note - open(key[lastKey].str) < FRETS + .4)); const double ms = i * (6 + 8 * k.human) * (1.15 - .5 * vel) * (m > 6 ? 5. / (m - 1) : 1.); int s;
+            if (bound && (sl || std::fabs(note - lastNote) > 4.5)) { s = key[lastKey].str; both(ms, GLIDE, s, note, vel, 0, way(note - lastNote, vel)); ntog = 0; }
             else if (bound && k.solo) { s = key[lastKey].str; both(ms, HAMMER, s, note, std::max(vel, .45f), art, 0, fresh[i].ch); }
             else {
                 s = place(note, art, used, p); used |= 1u << s; if (k.solo && !ring && !foot) for (int t = 0; t < NS; t++) if (t != s) { trem[t].on = false; if (g[0].now(t).on) both(ms, DAMP, t, 0, 1.f); }      /* one note at a time */ if (n == 1 && lastNote > 0 && std::fabs(note - lastNote) > 2.5 && s < 4 && art <= MUTE) both(ms, FINGER, s, 0, (float)std::min(1., std::fabs(note - lastNote) / 9.));
                 if (art == TREM) { trem[s] = { true, p, s, fresh[i].ch, 0, vel, now + (long long)(ms * 48) }; } else if (art == DEAD && m >= 3) trem[s].on = false; else { trem[s].on = false; if (art == DEAD) both(ms, STRIKE, s, 0, vel, r.u() < .5f ? 3 : 4); both(ms, PLUCK, s, note, vel, art, 0, fresh[i].ch); }
             }
-            for (auto &o : key) if (&o != &q && o.str == s && !o.down) { o.str = -1; o.kept = false; o.until = 0; } if (q.str >= 0 && q.str != s && (q.down || q.kept) && !busy(q.str, p)) both(ms, DAMP, q.str, 0, 1.f);      /* the same key once more, on another string */ q.down = true; q.kept = false; q.until = 0; q.str = s; q.ch = fresh[i].ch; q.art = art; q.vel = vel; q.order = ++order; lastKey = p; lastNote = note; lastVel = vel; lastAt = now; fanOut(p);
+            for (auto &o : key) if (&o != &q && o.str == s && !o.down) { o.str = -1; o.kept = false; o.until = 0; } if (q.str >= 0 && q.str != s && (q.down || q.kept) && !busy(q.str, p)) both(ms, DAMP, q.str, 0, 1.f);      /* the same key once more, on another string */ q.down = true; q.kept = false; q.until = 0; q.str = s; q.ch = fresh[i].ch; q.art = art; q.vel = vel; q.order = ++order; lastKey = p; lastNote = note; lastVel = vel; lastAt = now; if (!hand) glid = bound; fanOut(p);      /* hand: one more finger of the same chord, a string of its own even while SLIDE is on */
         }
     }
     void strum(bool down, int art, float vel, int most)
@@ -133,7 +133,7 @@ struct Band {
     double tone_(int i) const { return oneKey < 0 ? tuned(chord[i]) : chord[i] - oneKey + tuned(oneKey); }      /* a chord grown out of one key keeps its shape in any scale */
     void grip()
     {
-        int c[NC], n = 0; for (int i = 0; i < 128 && n < NC; i++) if (key[i].down) c[n++] = i; if (n == 0) return; const int before = nchord, was = nchord ? chord[0] : -1; oneKey = -1; if (n == 1 && k.shape > 0) { oneKey = c[0]; const auto &q = SHAPES[k.shape]; const int root = c[0]; n = 0; for (int i = 0; i < q.n; i++) if (root + q.at[i] <= 85) c[n++] = root + q.at[i]; }
+        int c[NC], n = 0; for (int i = 0; i < 128 && n < NC; i++) if (key[i].down) c[n++] = i; if (n == 0) return; const int before = nchord, was = nchord ? chord[0] : -1; oneKey = -1; if (n == 1 && k.shape > 0) { oneKey = c[0]; const auto &q = SHAPES[k.shape]; const int root = c[0]; n = 0; for (int i = 0; i < q.n; i++) { int t = root + q.at[i]; while (t > 85) t -= 12; bool in = false; for (int j = 0; j < n; j++) in |= c[j] == t; if (!in) c[n++] = t; } std::sort(c, c + n); }      /* above the last fret: an octave down */
         nchord = n; for (int i = 0; i < n; i++) chord[i] = c[i]; const int all = n; n = std::min(n, 6);
         /* rising notes on rising strings, as close to the hand as it goes */
         int best[6] = {}; double bs = 1e9; int pick[6]; auto go = [&](auto &&self, int i, int from, double cost) -> void { if (cost >= bs) return; if (i == n) { bs = cost; std::copy(pick, pick + n, best); return; } for (int s = from; s <= 6 - (n - i); s++) { const double f = tone_(i) - OPENS[s]; const double c1 = f < -.6 ? 400 - 20 * f : f > FRETS + .4 ? 400 + 20 * f : std::fabs(f - k.fret) + (f < .5 ? -1.5 : 0); pick[i] = s; self(self, i + 1, s + 1, cost + c1); } }; go(go, 0, 0, 0.);
