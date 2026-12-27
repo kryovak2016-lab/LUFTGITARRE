@@ -26,15 +26,16 @@ void Control::paint(juce::Graphics &g)
 {
     auto *pr = panel.proc.param(param); const float v = drawn = pr->getValue(), c = (float)getWidth() * 0.5f, pi = juce::MathConstants<float>::pi, span = juce::degreesToRadians(290.0f);
     /* the figures on the skirt, one for each tenth of the way: they turn with the knob */
-    g.setFont(panel.font(k > .9f ? 10.6f : 9.6f, 0));
-    for (int n = 1; n <= 10; n++) {
-        const float a = (v - (float)(n - 1) / 9.0f) * span, r = 30.7f * k; juce::Graphics::ScopedSaveState keep(g); g.addTransform(juce::AffineTransform::rotation(a, c, c).translated(0, 0));
-        const bool here = std::abs(a) < 0.17f; g.setColour(PRINT.darker(here ? 0.45f : 0.12f).withAlpha(here ? 1.0f : 0.86f)); g.drawText(juce::String(n), juce::Rectangle<float>(c - 9, c - r - 5.5f * k, 18, 11 * k), juce::Justification::centred, false);
+    g.setFont(panel.font(10.6f, 0));
+    const bool middle = param == BASS || param == MID || param == TREBLE; const int most = param == FRET ? 6 : middle ? 10 : 9;
+    for (int n = 0; n <= most; n++) {
+        const float a = (v - (float)n / (float)most) * span, r = 30.7f * k; juce::Graphics::ScopedSaveState keep(g); g.addTransform(juce::AffineTransform::rotation(a, c, c).translated(0, 0));
+        const bool here = std::abs(a) < 0.17f; g.setColour(PRINT.darker(here ? 0.45f : 0.12f).withAlpha(here ? 1.0f : 0.86f)); g.drawText(juce::String(param == FRET ? n * 2 : middle ? std::abs(n - 5) : n + 1), juce::Rectangle<float>(c - 9, c - r - 5.5f * k, 18, 11 * k), juce::Justification::centred, false);
     }
     { juce::Path m; const float y = c - 37.4f * k; m.addTriangle(c - 3.6f * k, y - 5.6f * k, c + 3.6f * k, y - 5.6f * k, c, y - 0.3f); g.setColour(k > .9f ? MINT : Colour(0xffb9852f)); g.fillPath(m); }      /* the mark it is read at */
     if (k > .9f) {      /* the light in the groove, as far as it is turned */
-        const bool middle = param == BASS || param == MID || param == TREBLE; const float from = middle ? 0.0f : -span / 2, to = -span / 2 + v * span, r = 43.5f; if (std::abs(to - from) > 0.01f) { juce::Path a; a.addCentredArc(c, c, r, r, 0, juce::jmin(from, to), juce::jmax(from, to), true); for (auto w : { std::pair<float, float> { 9.5f, .07f }, { 6.5f, .13f }, { 3.6f, .75f }, { 1.5f, .9f } }) { g.setColour((w.first < 2 ? INK : MINT).withAlpha(w.second)); g.strokePath(a, juce::PathStrokeType(w.first, juce::PathStrokeType::curved, juce::PathStrokeType::rounded)); } }
-    } else { g.setFont(panel.font(8.6f, 0.01f)); g.setColour(PRINT.darker(0.25f)); g.drawText(DEF[param].name, juce::Rectangle<float>(c - 20, c - 6, 40, 12), juce::Justification::centred, false); }
+        const float from = middle ? 0.0f : -span / 2, to = -span / 2 + v * span, r = 43.5f; if (std::abs(to - from) > 0.01f) { juce::Path a; const float lo = juce::jmin(from, to), hi = juce::jmax(from, to), gap = .17f; if (lo < -gap - .03f) a.addCentredArc(c, c, r, r, 0, lo, juce::jmin(hi, -gap), true); if (hi > gap + .03f) a.addCentredArc(c, c, r, r, 0, juce::jmax(lo, gap), hi, true);      /* open where the mark is */ for (auto w : { std::pair<float, float> { 9.5f, .07f }, { 6.5f, .13f }, { 3.6f, .75f }, { 1.5f, .9f } }) { g.setColour((w.first < 2 ? INK : MINT).withAlpha(w.second)); g.strokePath(a, juce::PathStrokeType(w.first, juce::PathStrokeType::curved, juce::PathStrokeType::rounded)); } }
+    } else { g.setFont(panel.font(10.2f, 0)); g.setColour(PRINT.darker(0.25f)); g.drawText(DEF[param].name, juce::Rectangle<float>(c - 20, c - 6, 40, 12), juce::Justification::centred, false); }
     if (panel.proc.midiLearn.isLearning(pr->getParameterIndex())) { g.setColour(MINT); g.drawEllipse(c - 39 * k, c - 39 * k, 78 * k, 78 * k, 2.5f); }
     juce::ignoreUnused(pi);
 }
@@ -80,7 +81,7 @@ void Pad::paint(juce::Graphics &g)
     }
     const Colour ink = Colour(0xff2b2a22).interpolatedWith(Colour(0xff03261a), k); const float tall = kind == SLOT ? 15.5f : 16.0f; auto f = panel.font(tall, .03f); const auto t = name(); const auto room = cap.withTrimmedRight(kind == SLOT ? 16.0f : 0.0f).reduced(4, 0); if (const float w = juce::GlyphArrangement::getStringWidth(f, t); w > room.getWidth()) f = f.withHorizontalScale(juce::jmax(.78f, room.getWidth() / w)); g.setFont(f);
     const auto upper = kind == SLOT ? room.withTrimmedBottom(13) : room.withTrimmedBottom(kind == HAND ? 0.0f : 16.0f).translated(0, kind == HAND ? 0.0f : 3.0f); g.setColour(juce::Colours::white.withAlpha(0.20f + 0.15f * k)); g.drawText(t, upper.translated(0, 0.9f), juce::Justification::centred, false); g.setColour(ink); g.drawText(t, upper, juce::Justification::centred, false);
-    if (kind != HAND) { g.setFont(panel.font(11.5f, .05f)); g.setColour(ink.withAlpha(0.78f)); g.drawText(keyName(kind == PLAY ? lg::K_OPEN + which : lg::K_PAT + which), kind == SLOT ? room.withTrimmedTop(23) : room.withTrimmedTop(29).translated(0, -3), juce::Justification::centred, false); }
+    if (kind != HAND) { g.setFont(panel.font(11.5f, .05f)); g.setColour(ink); g.drawText(keyName(kind == PLAY ? lg::K_OPEN + which : lg::K_PAT + which), kind == SLOT ? room.withTrimmedTop(22) : room.withTrimmedTop(29).translated(0, -3), juce::Justification::centred, false); }
     if (kind == SLOT) { juce::Path a; const float x = cap.getRight() - 12, y = cap.getCentreY(); a.addTriangle(x - 4.5f, y - 2.6f, x + 4.5f, y - 2.6f, x, y + 3.4f); g.setColour(ink.withAlpha(0.8f)); g.fillPath(a); }
     if (panel.proc.midiLearn.isLearning(panel.proc.param(param())->getParameterIndex())) { g.setColour(MINT); g.drawRoundedRectangle(cap.expanded(4), 8, 2.5f); }
 }
@@ -196,11 +197,11 @@ Panel::Panel(GuitarProcessor &p) : proc(p), stage(*this), low(*this), steps(*thi
     knob(VOL, Stage::at(473, 627), .8f); knob(TONE, Stage::at(410, 729), .8f); knob(MUTE, Stage::at(327, 812), .8f); for (int i = 0; i < 14; i++) knob(rowK[i], { (float)col(i), (float)YK }, 1);
     auto pad = [&](Pad::Kind kd, int i, int x, int y, int w, int h) { auto *q = pads.add(new Pad(*this, kd, i)); q->setBounds(juce::Rectangle<int>(x - w / 2, y - h / 2, w, h).expanded(11)); addAndMakeVisible(q); };
     for (int i = 0; i < 5; i++) pad(Pad::PLAY, i, 86 + 102 * i, 728, 84, 50);
-    pad(Pad::HAND, 0, 628, 728, 84, 50); for (int i = 0; i < 4; i++) pad(Pad::SLOT, i, 768 + 159 * i, 738, 140, 38);
+    pad(Pad::HAND, 0, 628, 728, 84, 50); for (int i = 0; i < 4; i++) pad(Pad::SLOT, i, 768 + 159 * i, 735, 140, 36);
     { int x = 292; for (int pr : { TWICE, SOLO, MPE }) { auto *a = lamps.add(new Lamp(*this, pr)); const int w = pr == TWICE ? 114 : pr == SOLO ? 94 : 84; a->setBounds(x, 624, w, 42); x += w; addAndMakeVisible(a); } }
     low.setBounds(600, 624, 462, 42); addAndMakeVisible(low); steps.setBounds(697, 687, 620, 18); addAndMakeVisible(steps);
-    for (int i = 0; i < 2; i++) { auto *q = words.add(new Words(*this, i ? SPEED : SHAPE)); q->setBounds(1344, i ? 732 : 697, 118, 27); addAndMakeVisible(q); }
-    help.withManual(kManual, "LUFTGITARRE"); help.setBounds(213, 631, 28, 28); addAndMakeVisible(help); kofi.setBounds(249, 631, 28, 28); addAndMakeVisible(kofi);
+    for (int i = 0; i < 2; i++) { auto *q = words.add(new Words(*this, i ? SPEED : SHAPE)); q->setBounds(1344, i ? 732 : 703, 118, 21); addAndMakeVisible(q); }
+    help.withManual(kManual, "LUFTGITARRE"); help.setBounds(219, 631, 28, 28); addAndMakeVisible(help); kofi.setBounds(255, 631, 28, 28); addAndMakeVisible(kofi);
     tag = pics::load("swtdr34mztag_png");
     entry.setBounds(NAME.reduced(3, 4)); entry.setFont(font(20)); entry.setJustification(juce::Justification::centred); entry.setInputRestrictions(24); entry.setSelectAllWhenFocused(true); entry.setTextToShowWhenEmpty("NAME", MINT.withAlpha(0.4f));
     entry.setColour(juce::TextEditor::backgroundColourId, Colour(0xff07120e)); entry.setColour(juce::TextEditor::outlineColourId, MINT.withAlpha(0.5f)); entry.setColour(juce::TextEditor::focusedOutlineColourId, MINT); entry.setColour(juce::TextEditor::textColourId, INK); entry.setColour(juce::TextEditor::highlightColourId, MINT.withAlpha(0.35f)); entry.setColour(juce::TextEditor::highlightedTextColourId, juce::Colours::white);

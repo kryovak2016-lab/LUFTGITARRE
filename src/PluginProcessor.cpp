@@ -17,8 +17,8 @@ juce::String lgp::shownAs(int p, float v)
     if (p == PATTERN || p == TWICE || p == SOLO || p == MPE) return v > .5f ? "ON" : "OFF";
     if (p == VOL) return (v > .05f ? "+" : "") + juce::String(v, 1) + " dB";
     if (p == FRET) return i == 0 ? juce::String("OPEN STRINGS") : juce::String(i);
-    if (p == BASS || p == MID || p == TREBLE) { const int d = juce::roundToInt((v - .5f) * 100); return (d > 0 ? "+" : "") + juce::String(d); }
-    return juce::String(juce::roundToInt(v * 100));
+    if (p == BASS || p == MID || p == TREBLE) { const float d = juce::roundToInt((v - .5f) * 100) * .1f; return (d > .04f ? "+" : "") + juce::String(d, 1); }
+    return juce::String(1 + 9 * v, 1);      /* as on the knob */
 }
 juce::AudioProcessorValueTreeState::ParameterLayout GuitarProcessor::layout()
 {
@@ -28,7 +28,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout GuitarProcessor::layout()
         if (isChoice(p)) { juce::StringArray a; for (int i = 0; i <= (int)d.hi; i++) a.add(shownAs(p, (float)i)); l.add(std::make_unique<juce::AudioParameterChoice>(id, name, a, (int)d.def)); continue; }
         l.add(std::make_unique<juce::AudioParameterFloat>(id, name, juce::NormalisableRange<float>(d.lo, d.hi, p == FRET ? 1.f : 0.f), d.def, juce::AudioParameterFloatAttributes()
             .withStringFromValueFunction([p](float v, int) { return shownAs(p, v); })
-            .withValueFromStringFunction([p](const juce::String &t) { return p == VOL || p == FRET ? t.getFloatValue() : p == BASS || p == MID || p == TREBLE ? .5f + .01f * t.getFloatValue() : .01f * t.getFloatValue(); })));
+            .withValueFromStringFunction([p](const juce::String &t) { return p == VOL || p == FRET ? t.getFloatValue() : p == BASS || p == MID || p == TREBLE ? .5f + .1f * t.getFloatValue() : (t.getFloatValue() - 1) / 9; })));
     }
     return l;
 }
@@ -49,7 +49,7 @@ void GuitarProcessor::prepareToPlay(double sr, int)
 }
 void GuitarProcessor::controls()
 {
-    auto &k = band->k; k.pickup = choice(PICKUP); k.tone = value(TONE); k.decay = value(MUTE); k.fret = value(FRET); k.noise = value(NOISE); k.vib = value(VIB); k.human = value(HUMAN); k.swing = value(SWING); k.comp = value(COMP); k.drive = value(DRIVE); k.gain = value(GAIN); k.bass = value(BASS); k.mid = value(MID); k.treble = value(TREBLE); k.chorus = value(CHORUS); k.delay = value(DELAY); k.hall = value(HALL);
+    auto &k = band->k; k.pickup = choice(PICKUP); k.tone = value(TONE); k.decay = 1 - value(MUTE); k.fret = value(FRET); k.noise = value(NOISE); k.vib = value(VIB); k.human = value(HUMAN); k.swing = value(SWING); k.comp = value(COMP); k.drive = value(DRIVE); k.gain = value(GAIN); k.bass = value(BASS); k.mid = value(MID); k.treble = value(TREBLE); k.chorus = value(CHORUS); k.delay = value(DELAY); k.hall = value(HALL);
     for (int i = 0; i < 4; i++) k.slot[i] = choice(S1 + i); k.shape = choice(SHAPE); k.speed = choice(SPEED); k.twice = value(TWICE) > .5f; k.solo = value(SOLO) > .5f; k.mpe = value(MPE) > .5f; if (const bool on = value(PATTERN) > .5f; on != k.pattern) { k.pattern = on; band->patternSwitched(); }
     const int a = choice(ART), s = choice(SLOT), aa = artAsk.exchange(-1), sa = slotAsk.exchange(-1); if (a != artWas) { artWas = a; band->playAs(a); } if (aa >= 0) band->playAs(aa); if (s != slotWas) { slotWas = s; k.slotNow = s; } if (sa >= 0) k.slotNow = sa; band->bpm = bpm; band->knobs();
 }
@@ -65,7 +65,7 @@ void GuitarProcessor::handle(const juce::MidiMessage &m)
 {
     if (!made) return; auto &b = *band; const int ch = juce::jlimit(1, 16, m.getChannel()); const bool own = value(MPE) > .5f && ch > 1;
     auto lamp = [&](int n, bool d) { if (n >= lg::K_OPEN && n < lg::K_END) { const int bit = 1 << (n - lg::K_OPEN); lowKeys = d ? lowKeys | bit : lowKeys & ~bit; } };
-    if (m.isNoteOn()) { const int n = m.getNoteNumber(); if (tuning.skips(n)) return; if (own) b.bendAt(ch); b.on(n, m.getFloatVelocity(), own ? ch : 1); lamp(n, true); }
+    if (m.isNoteOn()) { const int n = m.getNoteNumber(); if (tuning.skips(n)) return; asleep = 0; if (own) b.bendAt(ch); b.on(n, m.getFloatVelocity(), own ? ch : 1); lamp(n, true); }
     else if (m.isNoteOff()) { b.off(m.getNoteNumber()); lamp(m.getNoteNumber(), false); }
     else if (m.isPitchWheel()) { const float x = (float)(m.getPitchWheelValue() - 8192) / 8192.f; if (own) b.bend(ch, 48 * x); else b.wheelBend(x); }
     else if (m.isAllSoundOff() || m.isAllNotesOff()) { b.quiet(); lowKeys = 0; }

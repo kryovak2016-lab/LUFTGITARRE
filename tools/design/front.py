@@ -32,21 +32,36 @@ def pad(x,y,w,h):
     o=slab(rrect(x-w/2+1,y-h/2+1,x+w/2-1,y+h/2-1,6),Z-.02,Z+.105,m,.040,res=8);o.location.x+=dx/100;o.location.y+=dy/100
 for i in range(5): pad(86+102*i,128,84,50)
 pad(628,128,84,50)
-for i in range(4): pad(768+159*i,138,140,38)
+for i in range(4): pad(768+159*i,135,140,36)
 # ---------- windows: the display and two small ones
 glassm=mat('scheibe',(.0025,.0035,.0032),.08,0,1,.03);wear(glassm,3,.05,.12)
 def window(x0,y0,x1,y1):
     slab(rrect(x0-3,y0-3,x1+3,y1+3,6),Z-.02,Z+.010,gold,.008,res=4);slab(rrect(x0-.6,y0-.6,x1+.6,y1+.6,4),Z-.02,Z+.0108,well,.0005);slab(rrect(x0,y0,x1,y1,3.5),Z-.03,Z+.006,glassm,.004)
-window(1076,26,1462,64);window(1344,97,1462,124);window(1344,132,1462,159)
+window(1076,26,1462,64);window(1344,103,1462,124);window(1344,132,1462,153)
 slab(rrect(693,88,1321,104,7),Z-.02,Z+.004,well,.003)      # the row of lamps
 # ---------- knobs
 def knob(x,y,k):
     z=Z;d=random.uniform(-.8,.8);pr=[(35.2+d*.2,z+.005),(35.6,z+.03),(34.6,z+.045),(27,z+.135),(25.5,z+.15),(25,z+.16),(24,z+.37),(23,z+.395),(20.8,z+.408),(12,z+.402),(.5,z+.40)]
     ring=[(46.2,z+.0004),(46.2,z-.012),(40.8,z-.012),(40.8,z+.0004)]
     slab(np.array([(x+46.4*math.cos(a),y+46.4*math.sin(a)) for a in np.linspace(0,2*math.pi,120,endpoint=False)]),z-.02,z+.0030,well,.001);slab(np.array([(x+40.6*math.cos(a),y+40.6*math.sin(a)) for a in np.linspace(0,2*math.pi,120,endpoint=False)]),z-.02,z+.0060,plate,.002)
-    lathe(x+random.uniform(-.25,.25),y+random.uniform(-.25,.25),pr,cream2[k%3],180,rot=random.uniform(0,3),ridges=(z+.155,z+.375,.75));lathe(x,y,[(37.4,z+.0062),(35,z+.0065)],well,64)
+    lathe(x+random.uniform(-.25,.25),y+random.uniform(-.25,.25),pr,own(x,y,z),180,rot=random.uniform(0,3),ridges=(z+.155,z+.375,.75));lathe(x,y,[(37.4,z+.0062),(35,z+.0065)],well,64)
 cream2=[mat('creme%d'%i,lin(c),.34,0,.15,.15,sss=.12) for i,c in enumerate(('dcd6ae','d8d1a8','dfd9b4'))]
 for i,m in enumerate(cream2): wear(m,5+i,.27,.47,.06,150)
+kr=mat('kratz',lin('eee7c8'),.22);kr2=mat('kratz2',lin('b3a87f'),.5)
+def own(x,y,z):      # no knob like the other: its own yellow, its own shine, hair-thin scratches, grime where the fingers don't reach
+    q=random.random();a=np.array(lin('ded9b6'));b_=np.array(lin('cbbd8c'));m=mat('creme',tuple(a+(b_-a)*q),.32,0,.10+.12*random.random(),.15,sss=.12);wear(m,random.uniform(3,9),.20+.1*random.random(),.50+.12*random.random(),.06,150)
+    N,L,b=nodes(m);node=lambda t,**k:(lambda n:([setattr(n,i,v) for i,v in k.items()],n)[1])(N.new(t))
+    g=node('ShaderNodeNewGeometry');v=node('ShaderNodeVectorMath',operation='SUBTRACT');L.new(g.outputs['Position'],v.inputs[0]);v.inputs[1].default_value=(x/100,-y/100,0);f=node('ShaderNodeVectorMath',operation='MULTIPLY');L.new(v.outputs[0],f.inputs[0]);f.inputs[1].default_value=(1,1,0);r=node('ShaderNodeVectorMath',operation='LENGTH');L.new(f.outputs[0],r.inputs[0])
+    d=node('ShaderNodeMapRange');L.new(r.outputs['Value'],d.inputs[0]);d.inputs['From Max'].default_value=.36;c=node('ShaderNodeValToRGB');L.new(d.outputs[0],c.inputs[0]);e=c.color_ramp.elements;e[0].position=0;e[0].color=(.10,.10,.10,1);e[1].position=1;e[1].color=(.75,.75,.75,1)
+    for p_,w in ((.60,.08),(.665,.35),(.71,1.),(.76,.55),(.84,.12),(.95,.18)): h=e.new(p_);h.color=(w,w,w,1)
+    n=node('ShaderNodeTexNoise');n.inputs['Scale'].default_value=random.uniform(5,9);n.inputs['Detail'].default_value=6;o=node('ShaderNodeVectorMath',operation='ADD');L.new(v.outputs[0],o.inputs[0]);o.inputs[1].default_value=tuple(random.uniform(-9,9) for _ in range(3));L.new(o.outputs[0],n.inputs['Vector'])
+    t=node('ShaderNodeMapRange',interpolation_type='SMOOTHSTEP');L.new(n.outputs[0],t.inputs[0]);k=random.uniform(.40,.52);t.inputs['From Min'].default_value=k;t.inputs['From Max'].default_value=k+.24
+    u=node('ShaderNodeMath',operation='MULTIPLY');L.new(c.outputs[0],u.inputs[0]);L.new(t.outputs[0],u.inputs[1]);w=node('ShaderNodeMath',operation='MULTIPLY');L.new(u.outputs[0],w.inputs[0]);w.inputs[1].default_value=random.uniform(.55,.9)
+    mx=node('ShaderNodeMix',data_type='RGBA');L.new(w.outputs[0],mx.inputs[0]);mx.inputs[6].default_value=b.inputs['Base Color'].default_value;mx.inputs[7].default_value=(*lin('6f6038'),1);L.new(mx.outputs[2],b.inputs['Base Color'])
+    for _ in range(random.randint(2,7)):
+        r,t,l,d=random.uniform(2,17),random.uniform(0,6.28),random.uniform(3,12),random.uniform(0,6.28);p=[(x+r*math.cos(t)+l*s*math.cos(d+.1*s),y+r*math.sin(t)+l*s*math.sin(d+.1*s)) for s in (-.5,-.25,0,.25,.5)]
+        if all(math.hypot(u-x,v-y)<19.5 for u,v in p): tube([(u,v,z+.4035+.0028*(1-abs(i-2)/2)) for i,(u,v) in enumerate(p)],random.uniform(.06,.13),random.choice((kr,kr2)),'kratz',2)
+    return m
 KX=[74+104*i for i in range(14)]
 for i,x in enumerate(KX): knob(x,254,i*7+1)
 for x in (28,1472):
