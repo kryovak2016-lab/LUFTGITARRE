@@ -1,5 +1,11 @@
 # LUFTGITARRE
 
-An electric guitar without a guitar: real plucks of a single-coil style guitar, articulations on low keys, amp, speaker and a pattern player. Work in progress.
+An electric guitar as a free plugin (VST3, AU, LV2, standalone) for Windows, Mac and Linux. Real plucked strings, a hand that mutes them, two
+guitarists, an amp and a neon sign. The low keys change the way of playing while you play, and a pattern hand strums the chord you hold.
 
-The plucked notes are based on the FreePats "FSBS Electric Guitar (direct)" recordings, CC0: https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html
+- Download: https://swtdr34mz-afk.github.io
+- Manual: https://swtdr34mz-afk.github.io/manuals/luftgitarre/
+- The strings are a real guitar with three single coils, recorded for this plugin note by note (`res/tones/`): neck pickup, middle pickup, palm
+  mutes, slides, dead strings. Harmonics, the other pickups and the amp are computed from them.
+
+The code is GPL-3.0-or-later. Fonts: Barlow and Sacramento, SIL Open Font License (`tools/design/fonts/`).
