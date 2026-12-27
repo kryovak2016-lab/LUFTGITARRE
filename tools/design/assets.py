@@ -5,7 +5,7 @@ import sys,os,math,re,numpy as np,cv2,OpenEXR
 from PIL import Image,ImageDraw,ImageFont
 D,OUT=sys.argv[1],sys.argv[2]; K=float(sys.argv[3]) if len(sys.argv)>3 else 2.; H_=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H_); import maps as Q; F=H_+'/fonts/'; W,H=round(1500*K),round(960*K); S=3 if K<1.5 else 2; k=S*K; os.makedirs(OUT,exist_ok=True)
 load=lambda n:OpenEXR.File(f'{D}/{n}.exr').channels()['RGBA'].pixels.astype('f4')
-src=open(H_+'/scene.py').read(); g_=lambda n:eval(re.search(r'\b'+n+r'=(\([^)]*\)|\[[^\]]*\]|[\d.]+)',src)[1]); KX=[112+172*i for i in range(7)]; KY=g_('KY'); STRIP=g_('STRIP'); FIELD,FX0,SZ,PZ,SKIRT=[g_(n) for n in('FIELD','FX0','SZ','PZ','SKIRT')]; LAMPY=(744,782,820)
+src=open(H_+'/scene.py').read(); g_=lambda n:eval(re.search(r'\b'+n+r'=(\([^)]*\)|\[[^\]]*\]|[\d.]+)',src)[1]); KX=[112+172*i for i in range(7)]; KY=g_('KY'); STRIP=g_('STRIP'); FIELD,FX0,SZ,PZ,SKIRT=[g_(n) for n in('FIELD','FX0','SZ','PZ','SKIRT')]; LAMPY=(744,782,820,858)
 T,DIST=math.radians(13),34.; ct,s_=math.cos(T),math.sin(T)
 def U(px,py,h=0.): a,b=(px-750)/(100*DIST),(480-py)/(100*DIST); d=(a,s_+b*ct,-ct+b*s_); t=(h-ct*DIST)/d[2]; return a*t,-s_*DIST+d[1]*t
 def P(x,y,h): v=(x,y+s_*DIST,h-ct*DIST); dep=v[1]*s_-v[2]*ct; return 750+100*DIST*x/dep,480-100*DIST*(v[1]*ct+v[2]*s_)/dep
@@ -33,7 +33,7 @@ for i,t in enumerate(NAMES): x,y=U(KX[i%7],KY[i//7],PZ); a,b=P(x,y,PZ+.010+.80*.
 for (x,y),t in zip(((473,627),(410,729),(327,812)),('VOLUME','TONE','MUTE')): a,b=G_(x,y,.096+.386); put(cap,a,b,t,10.2,.2,'m',32)
 LOW=('OPEN','MUTE','HARMONIC','TREMOLO','DEAD','SLIDE','RING','STOP','DOWN','UP','KNOCK','SCRATCH'); KEYS=('C0','C#0','D0','D#0','E0','F0','F#0','G0','G#0','A0','A#0','B0')
 for i in range(12): x,_=U(FX0+FIELD*(i+.5),614,SZ); y=U(0,614,SZ)[1]; a,b=P(x,y,SZ+.007); put(pearl,a,b-5.6,LOW[i],16,.9,'m',84); put(pearl,a,b+10.4,KEYS[i],11.5,.6)
-for y,t in zip(LAMPY,('DOUBLE','SOLO','MPE')): put(foil,1281,y,t,16.5,1.4,'l')
+for y,t in zip(LAMPY,('DOUBLE','SOLO','MPE','SPREAD')): put(foil,1281,y,t,16.5,1.4,'l')
 tag=Image.open(H_+'/../../res/swtdr34mz-tag.png').convert('RGBA').split()[3]; w=int(196*k); tag=tag.resize((w,int(tag.height*w/tag.width)),Image.LANCZOS); foil.paste(tag,(int(1350*k-w/2),int(908*k-tag.height/2)))
 foil,pearl,cap=down(foil),down(pearl),down(cap)
 def write(z,lit):
@@ -46,8 +46,12 @@ def light(yy,xx):      # what falls on it: the sign, a little window light from 
     n=np.exp(-(np.maximum(np.abs(xx-1205)-235,0)/170)**2-(np.maximum(np.abs(yy-105)-40,0)/150)**2); n2=np.exp(-((xx-1205)/520)**2-((yy-120)/420)**2); w=np.exp(-((xx-520)/520)**2-((yy+20)/420)**2); f=1-.75*Q.st(470,582,yy); return ((.62*n+.26*n2)[...,None]*np.array([.16,1.,.60])+(.070+.26*w)[...,None]*np.array([.80,.92,1.]))*f[...,None]
 def behind(i=0):
     z=np.zeros((H,W,3),'f4'); a,b=slice(round(SY0*K),round((SY0+SH)*K)),slice(round(SX0*K),W); d=cv2.resize(smoke[i],(b.stop-b.start,a.stop-a.start),interpolation=cv2.INTER_CUBIC); z[a,b]=np.clip(d,0,1.2)[...,None]*light(yy[a,b]/K,xx[a,b]/K); return z*.62
+def fourth(z,rest=None):      # the renders had three jewels: the fourth is the third again, a little lower (a render of today's scene.py has it itself)
+    y,x=np.mgrid[-24:24:1/K,-24:24:1/K].astype('f4'); d=np.hypot(y,x)[...,None]; at=lambda q,cy: q[round((cy-24)*K):round((cy-24)*K)+len(y),round((1262-24)*K):round((1262-24)*K)+x.shape[1]]; m=1-Q.st(9.2,11.8,d)
+    if rest is None: z=z.copy(); t=at(z,858); t[:]=t*(1-m)+at(z,820)*m; return z
+    z=z.copy(); src=at(z,820)-at(rest,820); base=at(rest,858); t=at(z,858); t[:]=t*(1-m)+(base+src)*m+np.maximum(src,0)*(1-m)*(1-Q.st(14,23,d)); return z
 def picture(n,lit):
-    q=load(n); z,a=q[...,:3],np.clip(q[...,3:],0,1); z=write(z,lit); return z,a
+    q=load(n); z,a=q[...,:3],np.clip(q[...,3:],0,1); z=fourth(z,fourth(load('dark')[...,:3]) if lit else None); z=write(z,lit); return z,a
 z,a=picture('dark',False); bl=bloom(z); full=show(z+behind(0)*(1-a),bl,vig)+grain; bare=show(z,bl,vig)+grain; save(full,'whole.jpg'); save(bare,'panel.jpg'); g=1-a[...,0]; g[round(SH*K):]=0; save(g[:round(SH*K)],'ground.png')
 l,_=picture('lit',True); save(show(l,bloom(l),vig)+grain,'lit.jpg')
 n=len(smoke); at=np.zeros((8*291,12*530),'f4')

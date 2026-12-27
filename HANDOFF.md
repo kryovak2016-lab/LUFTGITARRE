@@ -32,6 +32,12 @@ Erste spielbare Version als PR 1 mit den Labels `test` und `hold` (baut nur Wind
   5 Plektrum die Saite entlang (7, Taste B-1). `Guitarist::strike()` spielt sie als ganze Schlaege; eine tote Note = Palm Mute, sofort gestoppt, plus ein Schlag im Band der Saite.
   Die Aufnahme hat keine leisen Schlaege (Verstaerker gleicht aus): leiser = dunkler und leiser gerechnet.
 
+- Zweite Runde (27.12.2026): eine Taste sprang links/rechts, Akkorde schnitten sich ab.
+  - Standard ist EINE Gitarre in der Mitte (DOUBLE aus). SPREAD (unter MPE) verteilt nur, was zusammen angeschlagen wird (55 ms); ein einzelner Ton bleibt immer mittig.
+    Chorus, Echo und Hall verschieben ihn nicht mehr. Regel fuer alles Neue: ohne DOUBLE/SPREAD wandert nichts, `lg_test` misst es in jedem Preset.
+  - `NS` = 16 Saitenplaetze: 6 echte, 10 weitere (`home[]` = nach welcher Saite sie klingen). `place()` nimmt nie eine Saite weg, die noch gehalten wird. Hammer-on nur in SOLO.
+  - `act()`: Loslassen vor dem Anschlag stoppt den Ton jetzt sicher (kurz getippte Akkorde hingen).
+
 ## Naechste Schritte
 1. Urteil zu SCRATCH, DEAD, CORNER SHOP und OPEN ROAD abwarten.
 2. Danach Release: Label `mac`, Homepage-Karte, Manual-Seite, Discord-Post ueber den Postboten, `<!-- no-announce -->` in CHANGES.md pruefen.

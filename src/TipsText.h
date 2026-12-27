@@ -3,7 +3,7 @@
 #include "SwtdHelp.h"
 
 static const swtd::TipText kTips[] = {
-    { "OPEN", u8"Every key is a picked string that rings until you let go. Hold a key and play the next one softer: the finger hammers on without the pick." },
+    { "OPEN", u8"Every key is a picked string that rings until you let go. Every key you hold keeps sounding, however many there are." },
     { "PALM MUTE", u8"The hand lies on the bridge: short, round, dry. Recorded so, note by note. The MUTE knob on the guitar says how much hand." },
     { "HARMONIC", u8"A finger only touches the string. Bell-like and high." },
     { "TREMOLO", u8"The pick goes to and fro for as long as you hold the key, at the song's pace." },
@@ -19,7 +19,7 @@ static const swtd::TipText kTips[] = {
     { "FRET", u8"Where the hand is on the neck. Low is bright, high is round, the same note sits on a thicker string." },
     { "NOISE", u8"Fingers on the strings: squeaks, slides, lifting off." },
     { "VIBRATO", u8"The finger starts to rock when a note is held. The mod wheel adds to it." },
-    { "HUMAN", u8"How far the two guitarists drift from the grid and from each other, and how wide they strum." },
+    { "HUMAN", u8"How far the playing drifts from the grid, and how slowly a chord is strummed. With DOUBLE also: how far the two are apart." },
     { "SWING", u8"Every second sixteenth of a pattern comes later." },
     { "SQUEEZE", u8"A compressor pedal: evens the picking out and lets notes hang on." },
     { "DRIVE", u8"An overdrive pedal in front of the amp." },
@@ -28,10 +28,11 @@ static const swtd::TipText kTips[] = {
     { "MIDDLE", u8"The amp's middle. The middle changes nothing." },
     { "TREBLE", u8"The amp's top. The middle changes nothing." },
     { "CHORUS", u8"Two more guitars that aren't quite in tune." },
-    { "DELAY", u8"Repeats in time with the song, from side to side." },
+    { "DELAY", u8"Repeats in time with the song." },
     { "HALL", u8"The room behind the amp." },
     { "DOUBLE", u8"Two guitarists play the same thing, one on the left, one on the right. Off: one in the middle." },
     { "SOLO", u8"One note at a time, and a key you hold on to binds: hammered on up to four frets away, a slide up to twelve, and back when you let go." },
+    { "SPREAD", u8"The notes of a chord stand side by side from left to right, each with its own echo. A note on its own stays in the middle." },
     { "MPE", u8"Every finger bends its own string. Set your keyboard's bend range to 48. (A running pattern stays straight.) Off: one bend of 2 for all." },
     { "SLIDE", u8"Hold F0 and play: the finger slides to the next note, fret by fret." },
     { "RING", u8"Hold F#0: everything rings on when you let go, as with the sustain pedal." },

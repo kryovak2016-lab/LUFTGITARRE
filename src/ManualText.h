@@ -3,7 +3,7 @@
 #include "SwtdHelp.h"
 
 static const swtd::ManLine kManual[] = {
-    { 'P', "An electric guitar that nobody has to hold: real plucked strings, a hand that mutes them, two guitarists, an amp and a neon sign.", "" },
+    { 'P', "An electric guitar that nobody has to hold: real plucked strings, a hand that mutes them, an amp and a neon sign.", "" },
     { 'H', "A sound in 10 seconds", "" },
     { 'R', "STEP 1 Load it", "Put LUFTGITARRE on an instrument track. It's under the maker swtdr34mz." },
     { 'R', "STEP 2 Play", "Keys from E1 up are the strings. Tap C#0 and go on playing: palm mute. Tap C0: open again." },
@@ -26,7 +26,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "MUTE", "How firmly the hand lies on the strings: up it's a click, down a palm mute that nearly rings. For MUTE and for the muted notes in the patterns." },
     { 'R', "PICKUP", "The switch on the guitar: neck, middle, bridge and the two places in between. Neck is round, bridge is sharp, in between it's glassy." },
     { 'S', "The pearl blocks", "" },
-    { 'R', "OPEN", "Every key is a picked string that rings until you let go. Hold a key and play the next one softer: the finger hammers on without the pick." },
+    { 'R', "OPEN", "Every key is a picked string that rings until you let go. Every key you hold keeps sounding, however many there are." },
     { 'R', "PALM MUTE", "The hand lies on the bridge: short, round, dry. The MUTE knob on the guitar says how much hand." },
     { 'R', "HARMONIC", "A finger only touches the string. Bell-like and high." },
     { 'R', "TREMOLO", "The pick goes to and fro for as long as you hold the key, at the song's pace." },
@@ -48,7 +48,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "NOISE", "Fingers on the strings: squeaks, slides, lifting off." },
     { 'R', "VIBRATO", "The finger starts to rock when a note is held. The mod wheel adds to it." },
     { 'S', "Groove", "" },
-    { 'R', "HUMAN", "How far the two guitarists drift from the grid and from each other, and how wide they strum." },
+    { 'R', "HUMAN", "How far the playing drifts from the grid, and how slowly a chord is strummed. With DOUBLE also: how far the two are apart." },
     { 'R', "SWING", "Every second sixteenth of a pattern comes later." },
     { 'S', "Pedals", "" },
     { 'R', "SQUEEZE", "A compressor pedal: evens the picking out and lets notes hang on." },
@@ -60,7 +60,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "TREBLE", "The amp's top. The middle changes nothing." },
     { 'S', "Space", "" },
     { 'R', "CHORUS", "Two more guitars that aren't quite in tune." },
-    { 'R', "DELAY", "Repeats in time with the song, from side to side." },
+    { 'R', "DELAY", "Repeats in time with the song." },
     { 'R', "HALL", "The room behind the amp." },
     { 'S', "Beside the knobs", "" },
     { 'R', "DOUBLE", "Two guitarists play the same thing, one on the left, one on the right. Off: one in the middle." },
@@ -69,7 +69,8 @@ static const swtd::ManLine kManual[] = {
     { 'R', "THE DISPLAY", "The sound's name. Click it for the whole list. While you turn a knob it shows the value." },
     { 'R', "SAVE", "Type a name, press Enter: the sound is yours and stays through every update." },
     { 'H', "Good to know", "" },
-    { 'R', "Bound notes", "Hold a key and play the next one, up to four frets away and softer: hammered on, no pick. In SOLO a held key always binds, however hard you play." },
+    { 'R', "SPREAD", "The notes of a chord stand side by side from left to right, each with its own echo. A note on its own stays in the middle." },
+    { 'R', "Bound notes", "In SOLO a held key binds the next one: hammered on, no pick. Without SOLO every key you hold keeps sounding, as many as you like: up to six on the strings, ten more beside them." },
     { 'R', "Where the strings come from", "A real guitar with three single coils, recorded for this plugin note by note: neck pickup, middle pickup, palm mutes, the pick over dead strings and along one. Harmonics, slides, the other pickups and the amp are computed from them." },
     { 'P', "LUFTGITARRE by swtdr34mz.", "" },
     { 0, nullptr, nullptr }
