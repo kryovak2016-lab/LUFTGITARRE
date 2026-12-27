@@ -84,10 +84,10 @@ for (tx,ty),(bx,by) in PK:
     ux,uy=tx-bx,ty-by; l=math.hypot(ux,uy); ux/=l; uy/=l
     for x,y in ((tx+ux*34,ty+uy*34),(bx-ux*34,by-uy*34)): phillips(*p2(x,y,GZ-.006),.074,GOLDW,GU)
 # ---- knobs and the switch
-def strat(x,y,z,R,m,par,flutes=66,cap=.735,hh=1.):      # R = the skirt
-    f=lambda u,h:(.020*R*(.5+.5*math.cos(2*pi*u*flutes))**.7 if .17*hh<h-z0<.40*hh else 0); z0=0.; pr=[(R*1.0,0),(R*1.02,.030*hh),(R*.99,.048*hh),(R*.80,.132*hh),(R*.765,.150*hh),(R*.755,.172*hh),(R*(cap-.015),.385*hh),(R*(cap-.045),.412*hh),(R*(cap-.11),.424*hh),(R*.40,.420*hh),(R*.02,.419*hh)]
+def strat(x,y,z,R,m,par,flutes=66,cap=.735,hh=1.,sk=.80):      # R = the skirt
+    f=lambda u,h:(.020*R*(.5+.5*math.cos(2*pi*u*flutes))**.7 if .17*hh<h-z0<.40*hh else 0); z0=0.; pr=[(R*1.0,0),(R*1.02,.030*hh),(R*.99,.048*hh),(R*sk,.132*hh),(R*(sk-.035),.150*hh),(R*(sk-.045),.172*hh),(R*(cap-.015),.385*hh),(R*(cap-.045),.412*hh),(R*(cap-.11),.424*hh),(R*.40,.420*hh),(R*.02,.419*hh)]
     k=[]; [k.extend([(a[0]+(b[0]-a[0])*t/q,a[1]+(b[1]-a[1])*t/q) for t in range(q)]) for a,b in zip(pr,pr[1:]) for q in ((6 if .16*hh<a[1]<.38*hh else 1),)]; k.append(pr[-1]); return turn(k,m,x,y,z,flutes*(8 if fine else 4),par,(0,0,rnd.uniform(0,3)),f,'knob',30)
-for i,(x,y) in enumerate(((473,627),(410,729),(327,812))): a,b,_=p2(x,y); turn([(.40,.0004),(.37,.001)],VOID,a,b,GZ,64,GU); strat(a,b,GZ+.004,.365,knobcream('kg%d'%i,x/100.,y/100.,(.25,.55,.4)[i]),GU)
+for i,(x,y) in enumerate(((473,627),(410,729),(327,812))): a,b,_=p2(x,y); turn([(.425,.0004),(.395,.001)],VOID,a,b,GZ,64,GU); strat(a,b,GZ+.004,.390,knobcream('kg%d'%i,x/100.,y/100.,(.25,.55,.4)[i]),GU,60,.615,.92,.665)
 sheet(stadium(506,764,544,732,2.3),GZ-.004,GZ+.0014,VOID,.0004)
 for x,y in ((573,708),(481,781)): phillips(*p2(x,y,GZ-.006),.074,GOLDW,GU)
 q=SEL/4; tl=math.radians(16-32*q); a,b,_=p2(543-37*q,733+31*q); d=Vector((math.cos(math.radians(40)),math.sin(math.radians(40)),0))*math.sin(tl)+Vector((0,0,math.cos(tl))); e=d.to_track_quat('Z','Y').to_euler(); turn([(.030,-.05),(.030,.13)],STEEL,a,b,GZ,8,GU,e); turn([(.05,.115),(.098,.135),(.108,.19),(.108,.235),(.104,.245),(.105,.255),(.086,.50),(.072,.585),(.045,.620),(.01,.63)],TIP,a,b,GZ,56,GU,e)

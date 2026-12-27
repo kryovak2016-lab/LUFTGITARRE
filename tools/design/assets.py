@@ -30,7 +30,7 @@ foil,pearl,cap=new(),new(),new(); GROUPS=(('HAND',0,2,0),('GROOVE',3,4,0),('PEDA
 for t,a,b,row in GROUPS:
     x0,x1=KX[a]-60,KX[b]+60; m=(x0+x1)/2; w=put(foil,m,TIT[row],t,12.5,3.2)/2+12; d=ImageDraw.Draw(foil); [d.rectangle([p*k,(TIT[row]-.45)*k,q*k,(TIT[row]+.45)*k],fill=150) for p,q in ((x0,m-w),(m+w,x1))]
 for i,t in enumerate(NAMES): x,y=U(KX[i%7],KY[i//7],PZ); a,b=P(x,y,PZ+.010+.80*.42); put(cap,a,b,t,13.2,.35,'m',52)
-for (x,y),t in zip(((473,627),(410,729),(327,812)),('VOLUME','TONE','MUTE')): a,b=G_(x,y,.092+.42); put(cap,a,b,t,10.4,.35,'m',36)
+for (x,y),t in zip(((473,627),(410,729),(327,812)),('VOLUME','TONE','MUTE')): a,b=G_(x,y,.096+.386); put(cap,a,b,t,10.2,.2,'m',32)
 LOW=('OPEN','MUTE','HARMONIC','TREMOLO','DEAD','SLIDE','RING','STOP','DOWN','UP','KNOCK','SCRATCH'); KEYS=('C0','C#0','D0','D#0','E0','F0','F#0','G0','G#0','A0','A#0','B0')
 for i in range(12): x,_=U(FX0+FIELD*(i+.5),614,SZ); y=U(0,614,SZ)[1]; a,b=P(x,y,SZ+.007); put(pearl,a,b-5.6,LOW[i],16,.9,'m',84); put(pearl,a,b+10.4,KEYS[i],11.5,.6)
 for y,t in zip(LAMPY,('DOUBLE','SOLO','MPE')): put(foil,1281,y,t,16.5,1.4,'l')
@@ -67,5 +67,5 @@ constexpr At CAP[14] = %s;       /* the middle of the cap's top */
 constexpr At GKNOB[3] = %s, GCAP[3] = %s;      /* on the guitar: the skirt, the cap */
 constexpr At BLOCK[12] = %s; constexpr At PICK[5] = %s; constexpr float STEP0 = %s, STEPX = 21, STEPY = %s;
 }
-'''%(row([(KX[i%7],KY[i//7]) for i in range(14)]),row(caps),row([G_(x,y,.105) for x,y in((473,627),(410,729),(327,812))]),row([G_(x,y,.092+.42) for x,y in((473,627),(410,729),(327,812))]),row([P(U(FX0+FIELD*(i+.5),614,SZ)[0],U(0,614,SZ)[1],SZ) for i in range(12)]),row(g_('PICKS')),f2(806),f2(446)))
+'''%(row([(KX[i%7],KY[i//7]) for i in range(14)]),row(caps),row([G_(x,y,.105) for x,y in((473,627),(410,729),(327,812))]),row([G_(x,y,.096+.386) for x,y in((473,627),(410,729),(327,812))]),row([P(U(FX0+FIELD*(i+.5),614,SZ)[0],U(0,614,SZ)[1],SZ) for i in range(12)]),row(g_('PICKS')),f2(806),f2(446)))
 print({n:os.path.getsize(OUT+'/'+n)//1000 for n in sorted(os.listdir(OUT))})
