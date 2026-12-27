@@ -1,0 +1,9 @@
+{
+  "swtdCard": 1,
+  "plugin": "LUFTGITARRE",
+  "shelf": "INSTR",
+  "kind": "guitar",
+  "tile": { "code": "LFTG", "name": "LUFT GITARRE", "body": "#0b0c0e", "accent": "#8cffd2" },
+  "pitch": "mpe-switch",
+  "tip": { "text": "An electric guitar on your keys. The low keys switch to palm mute, harmonics or tremolo while you play, and four patterns strum your chords.", "roles": ["pluck", "lead", "arp"], "genres": ["weird"] }
+}
