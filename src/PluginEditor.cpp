@@ -217,7 +217,7 @@ Panel::Panel(GuitarProcessor &p) : proc(p), stage(*this), steps(*this)
     auto knob = [&](int pr, juce::Point<float> c, float k, int i) { auto *q = controls.add(new Control(*this, pr, k, i)); const int s = k < 1 ? 84 : 144; q->setBounds(juce::roundToInt(c.x) - s / 2, juce::roundToInt(c.y) - s / 2, s, s); addAndMakeVisible(q); };
     { int i = 0; for (int pr : { VOL, TONE, MUTE }) { knob(pr, pt(places::GKNOB[i]), .5f, i); i++; } } for (int i = 0; i < 14; i++) knob(rowK[i], pt(places::KNOB[i]), 1, i);
     auto pad = [&](Pad::Kind kd, int i, int piece) { auto *q = pads.add(new Pad(*this, kd, i)); q->setBounds(place(piece)); addAndMakeVisible(q); };
-    for (int i = 0; i < 5; i++) pad(Pad::PLAY, i, BLOCK + i); for (int i = 0; i < 7; i++) pad(Pad::LOW, i, BLOCK + 5 + i); pad(Pad::HAND, 0, PICK); for (int i = 0; i < 4; i++) pad(Pad::SLOT, i, PICK + 1 + i);
+    for (int i = 0; i < 5; i++) { pad(Pad::PLAY, i, BLOCK + i); if (!proc.band->ready(i)) pads.getLast()->setVisible(false); } for (int i = 0; i < 7; i++) pad(Pad::LOW, i, BLOCK + 5 + i); pad(Pad::HAND, 0, PICK); for (int i = 0; i < 4; i++) pad(Pad::SLOT, i, PICK + 1 + i);
     { int i = 0; for (int pr : { TWICE, SOLO, MPE, SPREAD }) { auto *a = lamps.add(new Lamp(*this, pr)); a->setBounds(LAMPX - 20, LAMPY[i++] - 18, pr == TWICE || pr == SPREAD ? 118 : 90, 36); addAndMakeVisible(a); } }
     steps.setBounds(790, 430, 684, 32); addAndMakeVisible(steps);
     for (int i = 0; i < 2; i++) { auto *q = words.add(new Words(*this, i ? SPEED : SHAPE)); q->setBounds(1337, i ? 520 : 480, 142, 28); addAndMakeVisible(q); }

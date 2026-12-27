@@ -10,7 +10,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "STEP 3 Let it play", "Click PATTERN and hold a chord." },
     { 'H', "The low keys", "" },
     { 'R', "Names", "C3 is the middle C (MIDI 60). FL Studio calls it C5, some others C4: there C0 is C2 or C1." },
-    { 'R', "C0 to E0", "Open, palm mute, harmonic, tremolo, dead note. Tapped, it stays. Held while you play, it goes back when you let go." },
+    { 'R', "C0, C#0, E0", "Open, palm mute, dead note. Tapped, it stays. Held while you play, it goes back when you let go." },
     { 'R', "F0 SLIDE", "From the note you hold the finger slides to the next one. Chords slide too." },
     { 'R', "F#0 RING", "Everything rings on when you let go, as with the sustain pedal." },
     { 'R', "G0 STOP", "The hand stops all strings, on the spot." },
@@ -28,8 +28,6 @@ static const swtd::ManLine kManual[] = {
     { 'S', "The pearl blocks", "" },
     { 'R', "OPEN", "Every key is a picked string that rings until you let go. Every key you hold keeps sounding: up to six on the strings, ten more beside them." },
     { 'R', "PALM MUTE", "The hand lies on the bridge: short, round, dry. The MUTE knob on the guitar says how much hand." },
-    { 'R', "HARMONIC", "A finger only touches the string. Bell-like and high." },
-    { 'R', "TREMOLO", "The pick goes to and fro for as long as you hold the key, at the song's pace." },
     { 'R', "DEAD NOTE", "A string held but not pressed down: a click with a pitch. Three keys or more: the pick over all six." },
     { 'R', "SLIDE", "Play a note, hold F0, play the next one: the finger slides there on the same string, fret by fret, without a new pick, however fast you go on. A chord slides to the next chord. A click leaves it on; right click: a button or a pedal of your keyboard." },
     { 'R', "RING", "Hold it: everything rings on when you let go." },
@@ -71,7 +69,7 @@ static const swtd::ManLine kManual[] = {
     { 'H', "Good to know", "" },
     { 'R', "SPREAD", "The notes of a chord stand side by side from left to right, each with its own echo. A note on its own stays in the middle." },
     { 'R', "Bound notes", "In SOLO a held key binds the next one: hammered on, no pick. Without SOLO every key you hold keeps sounding: up to six on the strings, ten more beside them." },
-    { 'R', "Where the strings come from", "A real guitar with three single coils, recorded for this plugin note by note: neck pickup, middle pickup, palm mutes, slides from fret to fret, the pick over dead strings and along one. Harmonics, the other pickups and the amp are computed from them." },
+    { 'R', "Where the strings come from", "A real guitar with three single coils, recorded for this plugin note by note: neck pickup, middle pickup, palm mutes, slides from fret to fret, the pick over dead strings and along one. The other pickups and the amp are computed from them." },
     { 'P', "LUFTGITARRE by swtdr34mz.", "" },
     { 0, nullptr, nullptr }
 };
