@@ -26,6 +26,12 @@ Erste spielbare Version als PR 1 mit den Labels `test` und `hold` (baut nur Wind
 - Palm Mutes nicht nachbauen: aufnehmen. Keine Datei `strings.h` im Suchpfad, sie verdeckt die Systemdatei.
 - Autokorrelation haelt eine Oktave hoeher leicht fuer die leere Saite (bank.py, `strokes`).
 
+## Urteil zur Testversion (27.12.2026)
+- Gut: GLASS HOTEL, alle Muster ausser CORNER SHOP. BURNT SUGAR abgelehnt, dafuer OPEN ROAD (offen, Klang von MIDNIGHT TOLL ohne Muster, mit DRIVE).
+- Schlechter Klang: der Schlag ueber abgedaempfte Saiten (`x` in den Mustern, DEAD, SCRATCH), er ist berechnet. Wird aufgenommen (`scratch.wav`),
+  dann in die Bank (eigene Art, runter und rauf, ganze Schlaege statt sechs Saiten). Bis dahin steht im INIT SUNROOF statt CORNER SHOP.
+  Seine `random/mutes.wav` sind Palm-Mute-Akkorde, keine solchen Schlaege.
+
 ## Naechste Schritte
-1. Urteil ueber Klang und Bedienung der Testversion abwarten.
+1. Aufnahme der abgedaempften Schlaege abwarten und einbauen, CORNER SHOP zurueck ins INIT.
 2. Danach Release: Label `mac`, Homepage-Karte, Manual-Seite, Discord-Post ueber den Postboten, `<!-- no-announce -->` in CHANGES.md pruefen.

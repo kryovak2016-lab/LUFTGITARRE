@@ -332,7 +332,7 @@ GuitarEditor::GuitarEditor(GuitarProcessor &p) : AudioProcessorEditor(p), panel(
     values = std::make_unique<swtd::ValueEntry>(this, *tips);
     welcome::firstRun("LUFTGITARRE", false);
     if (welcome::pending("LUFTGITARRE")) {
-        welcome::Card::Info i; i.plugin = "LUFTGITARRE"; i.title = "Luftgitarre"; i.signature = { "MIDNIGHT TOLL", "GLASS HOTEL", "BURNT SUGAR" }; i.glow = MINT;
+        welcome::Card::Info i; i.plugin = "LUFTGITARRE"; i.title = "Luftgitarre"; i.signature = { "MIDNIGHT TOLL", "GLASS HOTEL", "OPEN ROAD" }; i.glow = MINT;
         card = std::make_unique<welcome::Card>(i); card->onClose = [me = juce::Component::SafePointer<GuitarEditor>(this)] { if (me != nullptr) me->card.reset(); }; addAndMakeVisible(*card); card->setBounds(getLocalBounds());
     }
 }
