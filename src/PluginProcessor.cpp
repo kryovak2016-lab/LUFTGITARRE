@@ -64,7 +64,7 @@ void GuitarProcessor::more()
 void GuitarProcessor::handle(const juce::MidiMessage &m)
 {
     if (!made) return; auto &b = *band; const int ch = juce::jlimit(1, 16, m.getChannel()); const bool own = value(MPE) > .5f && ch > 1;
-    auto lamp = [&](int n, bool d) { if (n >= lg::K_OPEN && n < lg::K_END) { const int bit = 1 << (n - lg::K_OPEN); lowKeys = d ? lowKeys | bit : lowKeys & ~bit; } };
+    auto lamp = [&](int n, bool d) { if (n == lg::K_SCRAPE) n = lg::K_SCRATCH; if (n >= lg::K_OPEN && n < lg::K_END) { const int bit = 1 << (n - lg::K_OPEN); lowKeys = d ? lowKeys | bit : lowKeys & ~bit; } };
     if (m.isNoteOn()) { const int n = m.getNoteNumber(); if (tuning.skips(n)) return; asleep = 0; if (own) b.bendAt(ch); b.on(n, m.getFloatVelocity(), own ? ch : 1); lamp(n, true); }
     else if (m.isNoteOff()) { b.off(m.getNoteNumber()); lamp(m.getNoteNumber(), false); }
     else if (m.isPitchWheel()) { const float x = (float)(m.getPitchWheelValue() - 8192) / 8192.f; if (own) b.bend(ch, 48 * x); else b.wheelBend(x); }

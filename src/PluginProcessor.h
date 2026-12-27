@@ -19,7 +19,7 @@ inline const Def DEF[NPARAM] = {
     { "fret", "FRET", 0, 12, 5 }, { "noise", "NOISE", 0, 1, .5f }, { "vib", "VIBRATO", 0, 1, 0 }, { "human", "HUMAN", 0, 1, .5f }, { "swing", "SWING", 0, 1, 0 },
     { "comp", "SQUEEZE", 0, 1, 0 }, { "drive", "DRIVE", 0, 1, 0 }, { "gain", "GAIN", 0, 1, .2f }, { "bass", "BASS", 0, 1, .5f }, { "mid", "MIDDLE", 0, 1, .5f }, { "treble", "TREBLE", 0, 1, .5f },
     { "chorus", "CHORUS", 0, 1, 0 }, { "delay", "DELAY", 0, 1, 0 }, { "hall", "HALL", 0, 1, .2f },
-    { "pattern", "PATTERN", 0, 1, 0 }, { "slot", "PATTERN KEY", 0, 3, 0 }, { "slot1", "PATTERN 1", 0, lg::NPAT - 1, 0 }, { "slot2", "PATTERN 2", 0, lg::NPAT - 1, 1 }, { "slot3", "PATTERN 3", 0, lg::NPAT - 1, 4 }, { "slot4", "PATTERN 4", 0, lg::NPAT - 1, 6 },
+    { "pattern", "PATTERN", 0, 1, 0 }, { "slot", "PATTERN KEY", 0, 3, 0 }, { "slot1", "PATTERN 1", 0, lg::NPAT - 1, 0 }, { "slot2", "PATTERN 2", 0, lg::NPAT - 1, 1 }, { "slot3", "PATTERN 3", 0, lg::NPAT - 1, 3 }, { "slot4", "PATTERN 4", 0, lg::NPAT - 1, 6 },
     { "shape", "ONE KEY", 0, lg::NSHAPE - 1, 0 }, { "speed", "SPEED", 0, 2, 1 }, { "double", "DOUBLE", 0, 1, 1 }, { "solo", "SOLO", 0, 1, 0 }, { "mpe", "MPE", 0, 1, 0 } };
 struct Set { int p; float v; };
 struct Preset { const char *name; std::vector<Set> set; };

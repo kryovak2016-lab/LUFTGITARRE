@@ -7,7 +7,7 @@ static const swtd::TipText kTips[] = {
     { "PALM MUTE", u8"The hand lies on the bridge: short, round, dry. Recorded so, note by note. The MUTE knob on the guitar says how much hand." },
     { "HARMONIC", u8"A finger only touches the string. Bell-like and high." },
     { "TREMOLO", u8"The pick goes to and fro for as long as you hold the key, at the song's pace." },
-    { "DEAD NOTE", u8"Strings held but not pressed down: a click with a pitch." },
+    { "DEAD NOTE", u8"A string held but not pressed down: a click with a pitch. Three keys or more: the pick over all six." },
     { "PATTERN", u8"On: hold a chord and the hand plays a rhythm, in time with the song. The pitch wheel then says how hard it hits. Off: hold a pattern key (C1 to D#1) for a pattern now and then." },
     { "THE FOUR PATTERNS", u8"Click a plectrum to play its pattern, or press its key. Click its tip for the list of sixteen; the mouse wheel steps through." },
     { "ONE KEY", u8"What a single key becomes while a pattern plays: only itself, or a whole chord on it. Play more keys and it's your own chord." },
@@ -39,7 +39,7 @@ static const swtd::TipText kTips[] = {
     { "DOWN", u8"G#0: what rings slides down the neck and ends." },
     { "UP", u8"A0: what rings slides up the neck and ends." },
     { "KNOCK", u8"A#0: knuckles on the wood." },
-    { "SCRATCH", u8"B0: the pick over dead strings." },
+    { "SCRATCH", u8"B0: the pick over dead strings. Quickly again: up and down in turn. The key below it all, B-1, drags the pick along a string." },
     { "THE DISPLAY", u8"The sound's name. Click it for the whole list. While you turn a knob it shows the value." },
     { "SAVE", u8"Type a name, press Enter: the sound is yours and stays through every update." },
 };

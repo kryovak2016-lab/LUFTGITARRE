@@ -28,10 +28,10 @@ Erste spielbare Version als PR 1 mit den Labels `test` und `hold` (baut nur Wind
 
 ## Urteil zur Testversion (27.12.2026)
 - Gut: GLASS HOTEL, alle Muster ausser CORNER SHOP. BURNT SUGAR abgelehnt, dafuer OPEN ROAD (offen, Klang von MIDNIGHT TOLL ohne Muster, mit DRIVE).
-- Schlechter Klang: der Schlag ueber abgedaempfte Saiten (`x` in den Mustern, DEAD, SCRATCH), er ist berechnet. Wird aufgenommen (`scratch.wav`),
-  dann in die Bank (eigene Art, runter und rauf, ganze Schlaege statt sechs Saiten). Bis dahin steht im INIT SUNROOF statt CORNER SHOP.
-  Seine `random/mutes.wav` sind Palm-Mute-Akkorde, keine solchen Schlaege.
+- Der berechnete Schlag ueber abgedaempfte Saiten klang schlecht. Jetzt aufgenommen (`DIR/scratch.wav`) und in der Bank: kind 3 runter (12), 4 rauf (10),
+  5 Plektrum die Saite entlang (7, Taste B-1). `Guitarist::strike()` spielt sie als ganze Schlaege; eine tote Note = Palm Mute, sofort gestoppt, plus ein Schlag im Band der Saite.
+  Die Aufnahme hat keine leisen Schlaege (Verstaerker gleicht aus): leiser = dunkler und leiser gerechnet.
 
 ## Naechste Schritte
-1. Aufnahme der abgedaempften Schlaege abwarten und einbauen, CORNER SHOP zurueck ins INIT.
+1. Urteil zu SCRATCH, DEAD, CORNER SHOP und OPEN ROAD abwarten.
 2. Danach Release: Label `mac`, Homepage-Karte, Manual-Seite, Discord-Post ueber den Postboten, `<!-- no-announce -->` in CHANGES.md pruefen.

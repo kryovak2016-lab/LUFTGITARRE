@@ -28,7 +28,7 @@ struct Amp {
         for (auto &b : cab) b.clear(); for (auto &b : eq) b.clear(); hp.clear(); dc.clear(); stack(.5f, .5f, .5f); drive = g0; make = m0;
     }
     void stack(float b, float m, float t) { eq[0].set(Biq::LOWSHELF, 150, .7, 18 * (b - .5f)); eq[1].set(Biq::BELL, 720, .6, 16 * (m - .5f)); eq[2].set(Biq::HIGHSHELF, 1900, .7, 20 * (t - .5f)); }
-    void gain(float k) { const float d = .118f * std::pow(130.f, k - .2f); g0 = 3.2f * std::max(.03f, d); m0 = 3.3f * std::pow(d / .118f, d > .118f ? -.70f : -.97f); }      /* .2: the clean tone of the examples */
+    void gain(float k) { const float d = .118f * std::pow(130.f, k - .2f); g0 = 3.2f * std::max(.03f, d); m0 = 3.3f * std::pow(d / .118f, d > .118f ? -.70f : -.97f) * (k > .6f ? 1 + 1.25f * std::pow((k - .6f) / .4f, 1.5f) : 1.f); }      /* .2: the clean tone of the examples */
     float p(float x)
     {
         drive += (g0 - drive) * .0006f; make += (m0 - make) * .0006f; x = hp.p(x) * drive; const float e = std::fabs(x); sag += (e - sag) * (e > sag ? .002f : .00012f); x /= 1 + .035f * sag + .20f * std::max(0.f, sag - .5f);

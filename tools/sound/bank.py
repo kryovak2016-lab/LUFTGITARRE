@@ -1,6 +1,7 @@
 # The recorded strokes for the plugin: res/tones/strokes.ogg and bank.bin
 # Source: a guitar with three single coils, recorded for this plugin (not in the repository): DIR/Open (middle pickup), DIR/NECK, DIR/PALM MUTES, one file a string,
-#         frets 0 3 7 12, each softly and hard; DIR/NOISE.wav = only its hiss and hum
+#         frets 0 3 7 12, each softly and hard; DIR/NOISE.wav = only its hiss and hum;
+#         DIR/scratch.wav = the pick over strings that are held but not pressed down, down and up, and the pick's edge along a wound string
 # python3 tools/sound/bank.py DIR
 import soundfile as sf,numpy as np,os,struct,subprocess,sys
 from scipy.signal import butter,sosfiltfilt,stft,istft
@@ -70,14 +71,28 @@ for d,kind in KIND.items():
                 e=np.array([rms(y[i:i+480]) for i in range(0,len(y)-480,480)]); top=e[:12].max(); q=np.where(e<top*10**(-58/20))[0]; q=q[q>12]; L2=(q[0]*480 if len(q) else len(y)); y=y[:L2]; k=int(min(.09*SR,len(y)//3))
             else: k=int(.05*SR)
             n,c=pitch(y[int((.06 if short else .3)*SR):int((.30 if short else 1.4)*SR)],hz(note)*.94,hz(note)*1.06); y[:96]*=np.linspace(0,1,96)**2; y[-k:]*=np.linspace(1,0,k)**2; rows.append(dict(kind=kind,str=s,note=note,soft=soft,rr=rr,y=y,cent=(n-note)*100 if c>.9 else 0.,lv=rms(y[:int(.15*SR)])))
+# ---- dead strings: whole strokes over all six, down (kind 3) and up (4), and the pick along a string (5); where they lie in the file, in seconds
+SCR={3:(.311,1.524,9.706,10.080,11.570,11.923,12.300,13.632,15.506,39.145,39.670,46.659),4:(1.132,9.886,10.987,11.362,12.110,12.840,34.647,36.872,39.341,47.200),5:((24.19,.50),(25.17,.52),(26.07,.54),(27.40,.88),(33.02,.36),(39.88,.55),(30.38,.80))}
+def scrape(y):      # its hiss out, nothing else
+    f,t,Y=stft(y,SR,nperseg=1024,noverlap=768); n=np.interp(f,np.arange(len(NP))*SR/NF,NP)*NF/1024; P=abs(Y)**2; G=np.maximum(1-1.6*n[:,None]/np.maximum(gaussian_filter1d(gaussian_filter1d(P,1.2,axis=0),1.2,axis=1),1e-22),.02); _,o=istft(Y*G,SR,nperseg=1024,noverlap=768); return np.pad(o,(0,max(0,len(y)-len(o))))[:len(y)]
+scr=load('scratch.wav'); shots=[]
+for kind,q in SCR.items():
+    for rr,v in enumerate(q):
+        if kind<5:
+            a=int((v-.02)*SR); e=np.abs(scr[a:a+int(.12*SR)]); on=a+int(np.argmax(e>.05*e.max())); L=int(.34*SR); h=np.array([rms(scr[i:i+480]) for i in range(on+int(.12*SR),on+L,480)]); up=[i for i in range(1,len(h)) if h[i]>2.5*h[:i].min() and h[i]>.012]; L=min(L,int(.12*SR)+(up[0]-1)*480) if up else L; pre=int(.004*SR); y=scr[on-pre:on+L]; k=int(min(.11*SR,L*.5)); y=y.copy(); y[-k:]*=np.linspace(1,0,k)**1.5
+        else: a=int(v[0]*SR); y=scrape(scr[a:a+int(v[1]*SR)]); k=int(.05*SR); y[:k//2]*=np.linspace(0,1,k//2)**2
+        y=np.pad(y,(2000,0)); y=sosfiltfilt(butter(2,55,'hp',fs=SR,output='sos'),y); y=undo(y)[2000:]; y[:96]*=np.linspace(0,1,96)**2; y[-k:]*=np.linspace(1,0,k) if kind==5 else 1.; y[-48:]*=np.linspace(1,0,48); shots.append(dict(kind=kind,str=0,note=0,soft=0,rr=rr,y=y,cent=0.,lv=rms(y[:int(.09*SR)]) if kind<5 else rms(y)))
 # loudness: as it was played, single strokes pulled together; soft ones brought up to the hard ones (how hard is the key's business)
 ref=np.exp(np.mean([np.log(r['lv']) for r in rows if r['kind']<2 and not r['soft']])); sf_=np.exp(np.mean([np.log(r['lv']) for r in rows if r['kind']<2 and r['soft']]))
 for r in rows: c=(sf_ if r['soft'] else ref); mean=np.exp(np.mean([np.log(q['lv']) for q in rows if q['kind']==r['kind'] and q['soft']==r['soft']])); r['g']=.25/c*(mean/r['lv'])**.92
+for r in shots: r['g']=(.36 if r['kind']<5 else .10)/r['lv']      # one hand, one force: how hard is the key's business
+rows+=shots
 pcm=[np.zeros(64,'f4')]; at=64; out=[]
 for r in rows: y=r['y']*r['g']; p=abs(y).max(); out.append((r['note'],r['str'],r['soft']|r['kind']<<1,r['rr'],at,len(y),r['cent'],p/.92)); pcm+=[(y/p*.92).astype('f4'),np.zeros(128,'f4')]; at+=len(y)+128
 os.makedirs('res/tones',exist_ok=True); a=np.concatenate(pcm+[np.zeros(4096,'f4')]); a.tofile('/tmp/s.f32')
 subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar','48000','-ac','1','-i','/tmp/s.f32','-c:a','libvorbis','-q:a','7','-map_metadata','-1','-fflags','+bitexact','-flags:a','+bitexact','res/tones/strokes.ogg'],check=True)
 with open('res/tones/bank.bin','wb') as h:
     h.write(struct.pack('<4sii',b'LUF2',len(out),len(a))); [h.write(struct.pack('<iiiiiiff',*o)) for o in out]
+print('   dead strings, ms:',[round(len(r['y'])/48) for r in shots])
 [print('   loud:',r['kind'],r['str'],r['note'],r['soft'],round(o[7],2)) for r,o in zip(rows,out) if o[7]>1.6]
-print(len(out),'strokes',{k:sum(r['kind']==k for r in rows) for k in range(3)},round(len(a)/SR),'s',os.path.getsize('res/tones/strokes.ogg')//1000,'kB; cents',np.percentile([o[6] for o in out],[0,50,100]).round(1),'peaks',np.percentile([o[7] for o in out],[0,50,100]).round(2),'mutes ms',np.percentile([len(r['y'])/48 for r in rows if r['kind']==2],[0,50,100]).round())
+print(len(out),'strokes',{k:sum(r['kind']==k for r in rows) for k in range(6)},round(len(a)/SR),'s',os.path.getsize('res/tones/strokes.ogg')//1000,'kB; cents',np.percentile([o[6] for o in out],[0,50,100]).round(1),'peaks',np.percentile([o[7] for o in out],[0,50,100]).round(2),'mutes ms',np.percentile([len(r['y'])/48 for r in rows if r['kind']==2],[0,50,100]).round())
