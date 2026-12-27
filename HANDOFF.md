@@ -40,8 +40,10 @@ Erste spielbare Version als PR 1 mit den Labels `test` und `hold` (baut nur Wind
 
 - Dritte Runde: SLIDE (F0, Klick, MIDI Learn, CC 65/68) klang wie eine schlechte Lap Steel. Jetzt: in den ersten Ton rutscht nie etwas; vom gehaltenen Ton zum naechsten
   geht der Finger Bund fuer Bund (`Guitarist::off()`), ohne neuen Anschlag, auch wenn die Tasten sich nicht ueberlappen (190 ms Wartezeit, `Key::until`). Akkorde rutschen als Ganzes.
-  `regrip()` wechselt unterwegs die Aufnahme, `swell` haelt die Lautstaerke. Zeiten je Bund sind geschaetzt: mit einer Aufnahme echter Slides (`DIR/slides.wav`) nachmessen.
+  `regrip()` wechselt unterwegs die Aufnahme, `swell` haelt die Lautstaerke. Zeiten je Bund sind geschaetzt: klingt noch nicht nach einem Finger.
+  Knistern (Lautstaerkesprung an jedem Bund) ist behoben und im Test. Als Naechstes echte Slides einbauen: `DIR/SLIDES/slide A|G|hohe E.wav` (je 5. zu 6., 7., 9., 12. Bund, hoch und runter,
+  3-mal; Ton 1 s, Slide, 2 s) und `slide extra.wav` (Tonleiter auf einer Saite, nur Rutschgeraeusch, Stille). Idee: den aufgenommenen Uebergang samt Ankunftston abspielen, auf die Tonhoehe gestimmt.
 
 ## Naechste Schritte
-1. Urteil zu SCRATCH, DEAD, CORNER SHOP und OPEN ROAD abwarten.
+1. Slide-Aufnahmen abwarten und einbauen (siehe oben).
 2. Danach Release: Label `mac`, Homepage-Karte, Manual-Seite, Discord-Post ueber den Postboten, `<!-- no-announce -->` in CHANGES.md pruefen.
