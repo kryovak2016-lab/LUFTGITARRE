@@ -1,6 +1,14 @@
 # LUFTGITARRE - Stand 27.12.2026
 
-Freigegeben am 27.12.2026: PR 1 geht als 1.0 raus, sobald der Build (auch Mac und Linux) gruen und die Homepage vorbereitet ist.
+1.0 ist seit 27.12.2026 draussen. 1.1: lange Toene klingen aus, HARMONIC und TREMOLO abgeschaltet.
+
+## Offen
+- HARMONIC und TREMOLO sollen spaeter richtig gemacht werden (Wunsch des Auftraggebers), bis dahin aus: `Band::ready()` in `dsp/band.h` (`all` = nur fuer Tests),
+  Schrift und Helligkeit der zwei Felder in `assets.py` (`LOW`, `KEYS`, `write`), Tooltips und Manual-Zeilen (in 1.0 nachlesen). Das Muster ELEVATOR besteht aus Flageoletts.
+
+## Ausklang (Fehler aus 1.0)
+- Nach dem Ende der Aufnahme klingt eine Schleife weiter (`Voice::loop`). `loop.n` muss bei jedem Anschlag auf 0: sonst brach ab dem zweiten langen Ton einer Saite alles
+  nach 2,5 s ab. `lg_test` haelt deshalb jede Taste viermal. Tempo des Ausklangs: `Guitarist::dying()` misst es an der Aufnahme.
 
 ## Entscheidungen
 - Klangquelle: die eigene schwarze Gitarre des Auftraggebers (drei Single-Coils), selbst eingespielt am 27.12.2026: mittlerer und Hals-Tonabnehmer,

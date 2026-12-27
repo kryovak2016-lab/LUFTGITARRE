@@ -1,6 +1,9 @@
 # Changes
 
 ## Unreleased
+- Long notes ring out. After the first long note on a string the next ones broke off after two and a half seconds; now every note dies away by itself, as slowly as the real strings do
+- Palm mutes and slid notes die away smoothly too
+- HARMONIC and TREMOLO are switched off for now, I am still working on them. D0 and D#0 do nothing
 
 ## 1.0
 - The first version: an electric guitar on your keys, made from a real one. I recorded every string by hand: open, palm muted, slid from fret to fret, and the pick over dead strings

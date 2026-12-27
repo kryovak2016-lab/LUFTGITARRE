@@ -12,6 +12,7 @@ def P(x,y,h): v=(x,y+s_*DIST,h-ct*DIST); dep=v[1]*s_-v[2]*ct; return 750+100*DIS
 g0=U(750,(496-130)*.8,0.); G_=lambda x,y,z=0.:P(g0[0]-.8*((750/.8+100)/100)+.008*x,g0[1]+.8*4.96-.008*y,.8*z)      # the guitar's own points -> the panel
 SANS='Barlow-SemiBold'; font=lambda s,n=SANS:ImageFont.truetype(F+n+'.ttf',max(4,int(round(s*k)))); new=lambda:Image.new('L',(W*S,H*S),0); down=lambda im:cv2.resize(np.asarray(im),(W,H),interpolation=cv2.INTER_AREA).astype('f4')/255
 def put(im,x,y,t,s,sp=0,anchor='m',w=None):
+    if not t: return 0
     d=ImageDraw.Draw(im); f=font(s); a=[d.textlength(q,font=f)+sp*k for q in t]; a[-1]-=sp*k; tot=sum(a)
     if w and tot>w*k: return put(im,x,y,t,s*w*k/tot,sp*w*k/tot,anchor)
     X=x*k-(tot/2 if anchor=='m' else 0); b=f.getbbox('H'); oy=(b[1]+b[3])/2
@@ -31,12 +32,13 @@ for t,a,b,row in GROUPS:
     x0,x1=KX[a]-60,KX[b]+60; m=(x0+x1)/2; w=put(foil,m,TIT[row],t,12.5,3.2)/2+12; d=ImageDraw.Draw(foil); [d.rectangle([p*k,(TIT[row]-.45)*k,q*k,(TIT[row]+.45)*k],fill=150) for p,q in ((x0,m-w),(m+w,x1))]
 for i,t in enumerate(NAMES): x,y=U(KX[i%7],KY[i//7],PZ); a,b=P(x,y,PZ+.010+.80*.42); put(cap,a,b,t,13.2,.35,'m',52)
 for (x,y),t in zip(GKN,('VOLUME','TONE','MUTE')): a,b=G_(x,y,.096+.386); put(cap,a,b,t,10.2,.2,'m',32)
-LOW=('OPEN','MUTE','HARMONIC','TREMOLO','DEAD','SLIDE','RING','STOP','DOWN','UP','KNOCK','SCRATCH'); KEYS=('C0','C#0','D0','D#0','E0','F0','F#0','G0','G#0','A0','A#0','B0')
+LOW=('OPEN','MUTE','','','DEAD','SLIDE','RING','STOP','DOWN','UP','KNOCK','SCRATCH'); KEYS=('C0','C#0','','','E0','F0','F#0','G0','G#0','A0','A#0','B0')
 for i in range(12): x,_=U(FX0+FIELD*(i+.5),614,SZ); y=U(0,614,SZ)[1]; a,b=P(x,y,SZ+.007); put(pearl,a,b-5.6,LOW[i],16,.9,'m',84); put(pearl,a,b+10.4,KEYS[i],11.5,.6)
 for y,t in zip(LAMPY,('DOUBLE','SOLO','MPE','SPREAD')): put(foil,1281,y,t,16.5,1.4,'l')
 tag=Image.open(H_+'/../../res/swtdr34mz-tag.png').convert('RGBA').split()[3]; w=int(196*k); tag=tag.resize((w,int(tag.height*w/tag.width)),Image.LANCZOS); foil.paste(tag,(int(1350*k-w/2),int(908*k-tag.height/2)))
 foil,pearl,cap=down(foil),down(pearl),down(cap)
 def write(z,lit):
+    for i in (2,3): x,_=U(FX0+FIELD*(i+.5),614,SZ); a,b=P(x,U(0,614,SZ)[1],SZ); z=z*(1-.80*((1-Q.st(53,57,np.abs(xx/K-a)))*(1-Q.st(19,23,np.abs(yy/K-b))))[...,None])      # harmonic and tremolo: not yet, two dark inlays without a name
     lum=Gs(z.max(-1),14*K); L=(.42+.9*lum/(lum+.22))[...,None]; e=np.clip(sh(foil,-1.0*K,-.8*K)-foil,0,1)[...,None]; z=z*(1-.6*e); m=(foil*np.clip(1-.5*np.clip(wear-1.2,0,1)+.05*fib,0,1))[...,None]; z=z*(1-m)+m*FOIL*(1+.10*fib[...,None])*L*1.45
     m=cap[...,None]; z=z*(1-.90*m)+m*z*np.array([.34,.17,.07],'f4')*.8; e=np.clip(sh(cap,.9*K,.7*K)-cap,0,1)[...,None]; z=z*(1+.22*e); e=np.clip(sh(cap,-.6*K,-.5*K)-cap,0,1)[...,None]; z=z*(1-.20*e)      # engraved and rubbed with brown
     m=pearl[...,None]; ink=np.array([.0050,.0044,.0040],'f4'); return z*(1-.95*m)+ink*.95*m*(1. if not lit else 1.6)

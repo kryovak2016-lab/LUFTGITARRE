@@ -28,7 +28,9 @@ struct Band {
     {
         (void)all; for (int i = 0; i < 2; i++) { g[i].pickup = k.pickup; g[i].decay = k.decay; g[i].noise = k.noise; if (std::fabs(front[i].tone - k.tone) > .001f) front[i].knob(k.tone); amp[i].gain(k.gain); amp[i].stack(k.bass, k.mid, k.treble); g[i].vdTo = std::min(1.f, wheel) * .42f + k.vib * .30f * std::min(1.f, std::max(0.f, (float)(now - struck) / 48000.f - .30f) * 2.6f); } behind.room(k.hall); if (!k.spread) for (auto &q : g) std::fill(q.panTo, q.panTo + NS, 0.f); if (boxed != (int)k.twice) { boxed = k.twice; amp[1].box(k.twice ? 1.05f : .97f); }
     }
-    void playAs(int a) { artNow = artBefore = a; lampArt = a; }
+    bool all = false;      /* harmonic and tremolo are not finished yet: their keys and buttons do nothing (only the tests play them) */
+    bool ready(int a) const { return all || (a != HARM && a != TREM); }
+    void playAs(int a) { if (!ready(a)) a = OPEN; artNow = artBefore = a; lampArt = a; }
     void patternSwitched() { for (auto &q : key) if (q.down) { if (q.str >= 0) both(0, DAMP, q.str, 0, 1.f); q.str = -1; } for (auto &t : trem) t.on = false; chordNew = true; }
     /* the pitch wheel bends; while the hand strums it is how hard it hits */
     void wheelBend(float x) { if (pattern()) { bendForce = x; x = 0; } else bendForce = 0; for (auto &q : g) for (int c = 0; c < 2; c++) q.bend[c] = 2 * x; }
@@ -77,7 +79,7 @@ struct Band {
     void low(int n, bool down, float vel)
     {
         if (n >= K_PAT) { const int i = n - K_PAT; if (down) { patHeld = i; k.slotNow = i; lampSlot = i; } else if (patHeld == i) patHeld = -1; return; }
-        if (n >= K_OPEN && n <= K_DEAD) { if (down) { artBefore = artNow; artNow = n - K_OPEN; lowHeld = n; lowUsed = false; } else if (lowHeld == n) { if (lowUsed) artNow = artBefore; lowHeld = -1; } lampArt = artNow; return; }      /* tapped: it stays; held while playing: only as long as it is held */
+        if (n >= K_OPEN && n <= K_DEAD) { if (!ready(n - K_OPEN)) return; if (down) { artBefore = artNow; artNow = n - K_OPEN; lowHeld = n; lowUsed = false; } else if (lowHeld == n) { if (lowUsed) artNow = artBefore; lowHeld = -1; } lampArt = artNow; return; }      /* tapped: it stays; held while playing: only as long as it is held */
         if (n == K_SLIDE) slide = down; else if (n == K_RING) { ring = down; if (!down) release(); }
         else if (down && n == K_STOP) { damp(0, .5f); for (auto &t : trem) t.on = false; }
         else if (down && (n == K_DOWN || n == K_UP)) { for (int s = 0; s < NS; s++) if (g[0].now(s).on) { const double to = g[0].now(s).note + (n == K_UP ? 7 : -7); both(0, GLIDE, s, std::max(open(s), to), .8f); both(300, DAMP, s, 0, 1.6f); } }
