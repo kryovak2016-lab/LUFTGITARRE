@@ -134,7 +134,7 @@ void Steps::paint(juce::Graphics &g)
 Stage::Stage(Panel &p) : panel(p) { setOpaque(true); }
 juce::Point<float> Stage::at(float x, float y, float z)
 {
-    static const float tilt = 13 * juce::MathConstants<float>::pi / 180, ct = std::cos(tilt), st = std::sin(tilt); constexpr float D = 34;
+    static const float tilt = 13 * juce::MathConstants<float>::pi / 180, ct = std::cos(tilt), st = std::sin(tilt); static constexpr float D = 34;
     static const float oy = [] { const float b = (480 - 292.8f) / (100 * D), dy = st + b * ct, dz = -ct + b * st, t = -ct * D / dz; return -st * D + dy * t; }();      /* the point (.., 496) of the drawing lies at 292.8 */
     const float X = -8.3f + .008f * x, Y = oy + .8f * 4.96f - .008f * y, Z = .8f * z, v = Y + st * D, w = Z - ct * D, dep = v * st - w * ct; return { 750 + 100 * D * X / dep, 480 - 100 * D * (v * ct + w * st) / dep };
 }
