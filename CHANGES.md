@@ -1,6 +1,8 @@
 # Changes
 
 ## Unreleased
+
+## 1.1
 - Long notes ring out. After the first long note on a string the next ones broke off after two and a half seconds; now every note dies away by itself, as slowly as the real strings do
 - Palm mutes and slid notes die away smoothly too
 - HARMONIC and TREMOLO are switched off for now, I am still working on them. D0 and D#0 do nothing
