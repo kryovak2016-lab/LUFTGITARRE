@@ -29,9 +29,9 @@ int run(int c,char**a,std::vector<Smp>&lib){std::vector<Midi> m;FILE*h=fopen(a[1
  bool dry=c>3&&!strcmp(a[3],"dry");
  Guitar G[2];Amp A[2];float dr=1.f;for(int i=0;i<2;i++){G[i].init(&lib,1234+i*777);Perf P(G[i],99+i*31,i?.006:-.002,bpm);P.run(m,end);for(auto&x:ctl)if(x.k!='d')G[i].add((int64_t)((x.t+.02)*SR),x.k=='v'?5:6,(int)x.v,x.v,0,0);G[i].go();A[i].init(i?dr*1.1f:dr,i?1.05f:.97f);G[i].p.vibRate=i?5.0f:5.3f;}
  Room R;R.init(1.5,3800);int N=(int)(end*SR);std::vector<float> o(2*N);
- float dn=1,dt=1;for(int n=0;n<N;n++){for(auto&x:ctl)if(x.k=='d'&&n==(int)(x.t*SR))dt=x.v;dn+=(dt-dn)*.001f;float mk=std::pow(dn,-.36f);float d[2],y[2];for(int i=0;i<2;i++){d[i]=G[i].tick();y[i]=dry?d[i]:A[i].p(d[i]*3.2f*dn)*mk;}float l=0,r=0;if(!dry)R.p((y[0]+y[1])*.5f,l,r);o[2*n]=y[0]*.93f+y[1]*.10f+l*.20f;o[2*n+1]=y[1]*.93f+y[0]*.10f+r*.20f;}
+ float dn=1,dt=1;for(int n=0;n<N;n++){for(auto&x:ctl)if(x.k=='d'&&n==(int)(x.t*SR))dt=x.v;dn+=(dt-dn)*.001f;float mk=std::pow(dn,-.705f);float d[2],y[2];for(int i=0;i<2;i++){d[i]=G[i].tick();y[i]=dry?d[i]:A[i].p(d[i]*3.2f*dn)*mk;}float l=0,r=0;if(!dry)R.p((y[0]+y[1])*.5f,l,r);o[2*n]=y[0]*.93f+y[1]*.10f+l*.20f;o[2*n+1]=y[1]*.93f+y[0]*.10f+r*.20f;}
  FILE*w=fopen(a[2],"wb");fwrite(o.data(),4,o.size(),w);fclose(w);return 0;}
 
-int main(int c,char**a){auto lib=load("pack.bin");if(FILE*f=fopen("tone.txt","r")){for(int i=0;i<32;i++)if(fscanf(f,"%f",&K[i])!=1)break;fclose(f);}
- if(c>1&&!strcmp(a[1],"serve")){char*b[4]={a[0],a[2],a[3],nullptr};for(;;){for(int i=0;i<32;i++)if(scanf("%f",&K[i])!=1)return 0;run(3,b,lib);puts("ok");fflush(stdout);}}
+int main(int c,char**a){auto lib=load("pack.bin");if(FILE*f=fopen("palm.txt","r")){for(int i=0;i<20;i++)if(fscanf(f,"%f",&PM[i])!=1)break;fclose(f);}if(FILE*f=fopen("tone.txt","r")){for(int i=0;i<32;i++)if(fscanf(f,"%f",&K[i])!=1)break;fclose(f);}
+ if(c>1&&!strcmp(a[1],"serve")){char*b[4]={a[0],a[2],a[3],nullptr};for(;;){for(int i=0;i<20;i++)if(scanf("%f",&PM[i])!=1)return 0;if(scanf("%f",&K[7])!=1)return 0;run(3,b,lib);puts("ok");fflush(stdout);}}
  return run(c,a,lib);}
