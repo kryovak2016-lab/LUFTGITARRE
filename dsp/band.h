@@ -57,7 +57,7 @@ struct Band {
     bool sliding() const { return slide || k.slide; }
     bool alive(int n) { return n >= 0 && key[n].str >= 0 && (key[n].down || key[n].until > now) && g[0].now(key[n].str).on; }
     /* how long the finger takes: a real hand's time, shorter if the notes come quickly or the key is struck hard */
-    double way(double far, float vel) const { return std::min(Guitarist::slideTime(far) * (1.3 - .45 * vel), std::max(.022, .45 * (double)(now - lastAt) / SR)); }
+    double way(double far, float vel) const { return std::min(Guitarist::slideTime(far) * (1.25 - .4 * vel), std::max(.026, .5 * (double)(now - lastAt) / SR)); }
     bool busy(int s, int but) const { for (int n = 0; n < 128; n++) if (n != but && (key[n].down || key[n].kept) && key[n].str == s) return true; return false; }
     bool stringFree(int s) const { for (auto &q : key) if (q.down && q.str == s) return false; return true; }
     /* a string and fret near the hand. What another key still holds is never taken away: if no string is left there, one of the ten others sounds, just like it */
@@ -80,7 +80,7 @@ struct Band {
         if (n >= K_OPEN && n <= K_DEAD) { if (down) { artBefore = artNow; artNow = n - K_OPEN; lowHeld = n; lowUsed = false; } else if (lowHeld == n) { if (lowUsed) artNow = artBefore; lowHeld = -1; } lampArt = artNow; return; }      /* tapped: it stays; held while playing: only as long as it is held */
         if (n == K_SLIDE) slide = down; else if (n == K_RING) { ring = down; if (!down) release(); }
         else if (down && n == K_STOP) { damp(0, .5f); for (auto &t : trem) t.on = false; }
-        else if (down && (n == K_DOWN || n == K_UP)) { for (int s = 0; s < NS; s++) if (g[0].now(s).on) { const double to = g[0].now(s).note + (n == K_UP ? 7 : -7); both(0, GLIDE, s, std::max(open(s), to), .8f); both(230, DAMP, s, 0, 1.6f); } }
+        else if (down && (n == K_DOWN || n == K_UP)) { for (int s = 0; s < NS; s++) if (g[0].now(s).on) { const double to = g[0].now(s).note + (n == K_UP ? 7 : -7); both(0, GLIDE, s, std::max(open(s), to), .8f); both(300, DAMP, s, 0, 1.6f); } }
         else if (down && n == K_KNOCK) { thump = .5f * vel; thK = (float)std::exp(-1 / (.045 * SR)); knock = vel; }
         else if (down && n == K_SCRATCH) { strum(now - scratched > 48 * 230 || !scratchDown, DEAD, vel, 6); scratchDown = now - scratched > 48 * 230 || !scratchDown; scratched = now; }      /* quickly one after the other: down and up */
         else if (n == K_SCRAPE && down) both(0, STRIKE, -1, 0, vel, 5);

@@ -6,6 +6,6 @@ guitarists, an amp and a neon sign. The low keys change the way of playing while
 - Download: https://swtdr34mz-afk.github.io
 - Manual: https://swtdr34mz-afk.github.io/manuals/luftgitarre/
 - The strings are a real guitar with three single coils, recorded for this plugin note by note (`res/tones/`): neck pickup, middle pickup, palm
-  mutes. Harmonics, slides, the other pickups and the amp are computed from them.
+  mutes, slides, dead strings. Harmonics, the other pickups and the amp are computed from them.
 
 The code is GPL-3.0-or-later. Fonts: Barlow and Sacramento, SIL Open Font License (`tools/design/fonts/`).

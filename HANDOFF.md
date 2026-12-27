@@ -39,11 +39,12 @@ Erste spielbare Version als PR 1 mit den Labels `test` und `hold` (baut nur Wind
   - `act()`: Loslassen vor dem Anschlag stoppt den Ton jetzt sicher (kurz getippte Akkorde hingen).
 
 - Dritte Runde: SLIDE (F0, Klick, MIDI Learn, CC 65/68) klang wie eine schlechte Lap Steel. Jetzt: in den ersten Ton rutscht nie etwas; vom gehaltenen Ton zum naechsten
-  geht der Finger Bund fuer Bund (`Guitarist::off()`), ohne neuen Anschlag, auch wenn die Tasten sich nicht ueberlappen (190 ms Wartezeit, `Key::until`). Akkorde rutschen als Ganzes.
-  `regrip()` wechselt unterwegs die Aufnahme, `swell` haelt die Lautstaerke. Zeiten je Bund sind geschaetzt: klingt noch nicht nach einem Finger.
-  Knistern (Lautstaerkesprung an jedem Bund) ist behoben und im Test. Als Naechstes echte Slides einbauen: `DIR/SLIDES/slide A|G|hohe E.wav` (je 5. zu 6., 7., 9., 12. Bund, hoch und runter,
-  3-mal; Ton 1 s, Slide, 2 s) und `slide extra.wav` (Tonleiter auf einer Saite, nur Rutschgeraeusch, Stille). Idee: den aufgenommenen Uebergang samt Ankunftston abspielen, auf die Tonhoehe gestimmt.
+  geht der Finger ohne neuen Anschlag, auch wenn die Tasten sich nicht ueberlappen (190 ms, `Key::until`). Akkorde rutschen als Ganzes.
+- Die Slides sind echte Aufnahmen (`DIR/SLIDES`: tiefes E, A, G, hohes E, 5. zu 6., 7., 9., 12. Bund, nur aufwaerts; abwaerts = rueckwaerts gespielt + Ton von vor dem Slide).
+  `bank.py` findet jeden Bund (`frets()`), macht drei Tempi (Pausen auf den Buenden gekuerzt) und traegt jede Strecke 1-7 als eigenen Einstieg ein: kind 6 rauf, 7 runter, LUF3.
+  `Guitarist::slide()` waehlt nach Ziel, Saite und Zeit, `takeOver()` blendet phasengleich hinein. Weiter oder zu schnell: `step()` (berechnet) bis kurz davor, dann `later[]`. Palm Mutes nur `step()`.
+  Gemessen: wird im Slide pro Bund heller (rund +10 dB Hoehen), kommt 20-30 Cent zu hoch an und setzt sich. Beides steckt in den Aufnahmen.
 
 ## Naechste Schritte
-1. Slide-Aufnahmen abwarten und einbauen (siehe oben).
+1. Urteil zu den Slides abwarten.
 2. Danach Release: Label `mac`, Homepage-Karte, Manual-Seite, Discord-Post ueber den Postboten, `<!-- no-announce -->` in CHANGES.md pruefen.

@@ -71,7 +71,7 @@ static const swtd::ManLine kManual[] = {
     { 'H', "Good to know", "" },
     { 'R', "SPREAD", "The notes of a chord stand side by side from left to right, each with its own echo. A note on its own stays in the middle." },
     { 'R', "Bound notes", "In SOLO a held key binds the next one: hammered on, no pick. Without SOLO every key you hold keeps sounding, as many as you like: up to six on the strings, ten more beside them." },
-    { 'R', "Where the strings come from", "A real guitar with three single coils, recorded for this plugin note by note: neck pickup, middle pickup, palm mutes, the pick over dead strings and along one. Harmonics, slides, the other pickups and the amp are computed from them." },
+    { 'R', "Where the strings come from", "A real guitar with three single coils, recorded for this plugin note by note: neck pickup, middle pickup, palm mutes, slides from fret to fret, the pick over dead strings and along one. Harmonics, the other pickups and the amp are computed from them." },
     { 'P', "LUFTGITARRE by swtdr34mz.", "" },
     { 0, nullptr, nullptr }
 };
