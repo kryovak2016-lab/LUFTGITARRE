@@ -38,6 +38,10 @@ Erste spielbare Version als PR 1 mit den Labels `test` und `hold` (baut nur Wind
   - `NS` = 16 Saitenplaetze: 6 echte, 10 weitere (`home[]` = nach welcher Saite sie klingen). `place()` nimmt nie eine Saite weg, die noch gehalten wird. Hammer-on nur in SOLO.
   - `act()`: Loslassen vor dem Anschlag stoppt den Ton jetzt sicher (kurz getippte Akkorde hingen).
 
+- Dritte Runde: SLIDE (F0, Klick, MIDI Learn, CC 65/68) klang wie eine schlechte Lap Steel. Jetzt: in den ersten Ton rutscht nie etwas; vom gehaltenen Ton zum naechsten
+  geht der Finger Bund fuer Bund (`Guitarist::off()`), ohne neuen Anschlag, auch wenn die Tasten sich nicht ueberlappen (190 ms Wartezeit, `Key::until`). Akkorde rutschen als Ganzes.
+  `regrip()` wechselt unterwegs die Aufnahme, `swell` haelt die Lautstaerke. Zeiten je Bund sind geschaetzt: mit einer Aufnahme echter Slides (`DIR/slides.wav`) nachmessen.
+
 ## Naechste Schritte
 1. Urteil zu SCRATCH, DEAD, CORNER SHOP und OPEN ROAD abwarten.
 2. Danach Release: Label `mac`, Homepage-Karte, Manual-Seite, Discord-Post ueber den Postboten, `<!-- no-announce -->` in CHANGES.md pruefen.

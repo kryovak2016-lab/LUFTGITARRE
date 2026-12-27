@@ -14,7 +14,7 @@ juce::String lgp::shownAs(int p, float v)
     if (p == SHAPE) return lg::SHAPES[juce::jlimit(0, lg::NSHAPE - 1, i)].name;
     if (p == SPEED) { const char *n[] = { "HALF TIME", "NORMAL", "DOUBLE TIME" }; return n[juce::jlimit(0, 2, i)]; }
     if (p == SLOT) return juce::String(i + 1);
-    if (p == PATTERN || p == TWICE || p == SOLO || p == MPE || p == SPREAD) return v > .5f ? "ON" : "OFF";
+    if (p == PATTERN || p == TWICE || p == SOLO || p == MPE || p == SPREAD || p == SLIDE) return v > .5f ? "ON" : "OFF";
     if (p == VOL) return (v > .05f ? "+" : "") + juce::String(v, 1) + " dB";
     if (p == FRET) return i == 0 ? juce::String("OPEN STRINGS") : juce::String(i);
     if (p == BASS || p == MID || p == TREBLE) { const float d = juce::roundToInt((v - .5f) * 100) * .1f; return (d > .04f ? "+" : "") + juce::String(d, 1); }
@@ -50,7 +50,7 @@ void GuitarProcessor::prepareToPlay(double sr, int)
 void GuitarProcessor::controls()
 {
     auto &k = band->k; k.pickup = choice(PICKUP); k.tone = value(TONE); k.decay = 1 - value(MUTE); k.fret = value(FRET); k.noise = value(NOISE); k.vib = value(VIB); k.human = value(HUMAN); k.swing = value(SWING); k.comp = value(COMP); k.drive = value(DRIVE); k.gain = value(GAIN); k.bass = value(BASS); k.mid = value(MID); k.treble = value(TREBLE); k.chorus = value(CHORUS); k.delay = value(DELAY); k.hall = value(HALL);
-    for (int i = 0; i < 4; i++) k.slot[i] = choice(S1 + i); k.shape = choice(SHAPE); k.speed = choice(SPEED); k.twice = value(TWICE) > .5f; k.solo = value(SOLO) > .5f; k.spread = value(SPREAD) > .5f; k.mpe = value(MPE) > .5f; if (const bool on = value(PATTERN) > .5f; on != k.pattern) { k.pattern = on; band->patternSwitched(); }
+    for (int i = 0; i < 4; i++) k.slot[i] = choice(S1 + i); k.shape = choice(SHAPE); k.speed = choice(SPEED); k.twice = value(TWICE) > .5f; k.solo = value(SOLO) > .5f; k.spread = value(SPREAD) > .5f; k.slide = value(SLIDE) > .5f; k.mpe = value(MPE) > .5f; if (const bool on = value(PATTERN) > .5f; on != k.pattern) { k.pattern = on; band->patternSwitched(); }
     const int a = choice(ART), s = choice(SLOT), aa = artAsk.exchange(-1), sa = slotAsk.exchange(-1); if (a != artWas) { artWas = a; band->playAs(a); } if (aa >= 0) band->playAs(aa); if (s != slotWas) { slotWas = s; k.slotNow = s; } if (sa >= 0) k.slotNow = sa; band->bpm = bpm; band->knobs();
 }
 /* 64 more samples of the guitarists */
@@ -69,7 +69,7 @@ void GuitarProcessor::handle(const juce::MidiMessage &m)
     else if (m.isNoteOff()) { b.off(m.getNoteNumber()); lamp(m.getNoteNumber(), false); }
     else if (m.isPitchWheel()) { const float x = (float)(m.getPitchWheelValue() - 8192) / 8192.f; if (own) b.bend(ch, 48 * x); else b.wheelBend(x); }
     else if (m.isAllSoundOff() || m.isAllNotesOff()) { b.quiet(); lowKeys = 0; }
-    else if (m.isController()) { const float x = (float)m.getControllerValue() / 127.f; switch (m.getControllerNumber()) { case 1: b.wheel = x; break; case 64: b.pedal(x >= .5f); break; default: break; } }
+    else if (m.isController()) { const float x = (float)m.getControllerValue() / 127.f; switch (m.getControllerNumber()) { case 1: b.wheel = x; break; case 64: b.pedal(x >= .5f); break; case 65: case 68: b.slide = x >= .5f; lamp(lg::K_SLIDE, x >= .5f); break;      /* a foot switch for portamento or legato */ default: break; } }
 }
 void GuitarProcessor::processBlock(juce::AudioBuffer<float> &buf, juce::MidiBuffer &midi)
 {

@@ -34,7 +34,7 @@ static const swtd::TipText kTips[] = {
     { "SOLO", u8"One note at a time, and a key you hold on to binds: hammered on up to four frets away, a slide up to twelve, and back when you let go." },
     { "SPREAD", u8"The notes of a chord stand side by side from left to right, each with its own echo. A note on its own stays in the middle." },
     { "MPE", u8"Every finger bends its own string. Set your keyboard's bend range to 48. (A running pattern stays straight.) Off: one bend of 2 for all." },
-    { "SLIDE", u8"Hold F0 and play: the finger slides to the next note, fret by fret." },
+    { "SLIDE", u8"Play a note, hold F0, play the next one: the finger slides there on the same string, fret by fret, without a new pick, however fast you go on. A chord slides to the next chord. A click leaves it on; right click: a button or a pedal of your keyboard." },
     { "RING", u8"Hold F#0: everything rings on when you let go, as with the sustain pedal." },
     { "STOP", u8"G0: the hand stops all strings, on the spot." },
     { "DOWN", u8"G#0: what rings slides down the neck and ends." },

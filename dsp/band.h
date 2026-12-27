@@ -8,12 +8,12 @@ namespace lg {
 constexpr int Q = 64;
 /* the low keys (C3 = 60): C0 open, C#0 palm mute, D0 flageolet, D#0 tremolo, E0 dead note, F0 slide, F#0 let ring, G0 stop, G#0 slide down, A0 slide up, A#0 knock, B0 strum of dead strings, B-1 the pick along a string, C1-D#1 pattern 1-4 */
 enum Low { K_SCRAPE = 23, K_OPEN, K_MUTE, K_HARM, K_TREM, K_DEAD, K_SLIDE, K_RING, K_STOP, K_DOWN, K_UP, K_KNOCK, K_SCRATCH, K_PAT, K_END = K_PAT + 4 };
-struct Knobs { int art = OPEN, pickup = MIDDLE, shape = 0, slot[4] = { 0, 1, 3, 6 }, slotNow = 0, speed = 1; bool pattern = false, solo = false, twice = false, mpe = false, spread = false; float tone = 1, decay = .5f, fret = 5, noise = .5f, vib = 0, human = .5f, swing = 0, comp = 0, drive = 0, gain = .2f, bass = .5f, mid = .5f, treble = .5f, chorus = 0, delay = 0, hall = .2f; };
+struct Knobs { int art = OPEN, pickup = MIDDLE, shape = 0, slot[4] = { 0, 1, 3, 6 }, slotNow = 0, speed = 1; bool pattern = false, solo = false, twice = false, mpe = false, spread = false, slide = false; float tone = 1, decay = .5f, fret = 5, noise = .5f, vib = 0, human = .5f, swing = 0, comp = 0, drive = 0, gain = .2f, bass = .5f, mid = .5f, treble = .5f, chorus = 0, delay = 0, hall = .2f; };
 struct Band {
     Tank *tank = nullptr; Guitarist g[2]; Front front[2]; Amp amp[2]; Behind behind; Rng r; Knobs k; float wheel = 0; double bpm = 120, ppq = 0; bool rolling = false; const float *semis = nullptr; float scaleWas[128] = {};      /* another scale: what each key adds */
     /* what is about to happen, the second guitarist always a little later */
     struct Act { long long t; int who, what, str, home, art, ch; double note, from; float vel; }; enum { PLUCK, HAMMER, GLIDE, DAMP, HUSH, FINGER, STRIKE }; static constexpr int NA = 384; Act acts[NA]; int na = 0; long long now = 0;
-    struct Key { bool down = false, kept = false; int str = -1, ch = 1, art = OPEN; float vel = 0; int order = 0; } key[128]; int order = 0;
+    struct Key { bool down = false, kept = false; int str = -1, ch = 1, art = OPEN; float vel = 0; int order = 0; long long until = 0; } key[128]; int order = 0, lingers = 0; long long lastAt = 0;      /* until: let go while the finger slides, the string waits a moment for the next key */
     struct New { int note, ch; float vel; }; New fresh[12]; int nf = 0, gather = 0; bool foot = false, slide = false, ring = false; int artNow = OPEN, artBefore = OPEN, lowHeld = -1; bool lowUsed = false; int lastKey = -1; float lastVel = 0; double lastNote = 0;
     struct Trem { bool on = false; int note = 0, str = 0, ch = 1, n = 0; float vel = 0; long long next = 0; } trem[NS];
     int patHeld = -1; int stepAt = -1; double beat = 0; bool playing = false; static constexpr int NC = 12; int chord[NC] = {}, nchord = 0, oneKey = -1; bool chordNew = false; long long idle = 0; int strFor[NC] = {}, patArt = 0; int home[NS] = { 0, 1, 2, 3, 4, 5 }; int together[12] = {}, ntog = 0; long long togAt = -100000;
@@ -21,7 +21,7 @@ struct Band {
     bool any = false; float dbl = 0, wide = 0; int boxed = -1; long long struck = 0;
     void prepare(Tank *t)
     {
-        tank = t; for (int i = 0; i < 2; i++) { g[i].prepare(t, 1234u + 777u * (unsigned)i); front[i].prepare(); amp[i].prepare(i ? 1.05f : .97f); } behind.prepare(); body[0].set(Biq::LOW, 210, 2.2); body[1].set(Biq::BELL, 420, 3, 9); for (auto &b : body) b.clear(); r.s = 99; na = nf = 0; now = 0; scratched = togAt = -100000; ntog = 0; boxed = -1; scratchDown = false; quiet(); knobs(true);
+        tank = t; for (int i = 0; i < 2; i++) { g[i].prepare(t, 1234u + 777u * (unsigned)i); front[i].prepare(); amp[i].prepare(i ? 1.05f : .97f); } behind.prepare(); body[0].set(Biq::LOW, 210, 2.2); body[1].set(Biq::BELL, 420, 3, 9); for (auto &b : body) b.clear(); r.s = 99; na = nf = 0; now = 0; scratched = togAt = struck = -100000; lastAt = 0; ntog = 0; boxed = -1; scratchDown = false; quiet(); knobs(true);
     }
     void quiet() { for (auto &q : key) q = Key(); for (auto &q : trem) q.on = false; for (auto &q : g) { q.hush(); q.vdTo = 0; } na = nf = 0; nchord = 0; playing = false; stepAt = -1; lampStep = -1; foot = slide = ring = false; lowHeld = patHeld = -1; lastKey = -1; }
     void knobs(bool all = false)
@@ -54,6 +54,10 @@ struct Band {
     void pan(int s, float p) { if (s >= 0) for (auto &q : g) q.panTo[s] = k.spread ? p : 0.f; }
     /* what is struck within a moment is a chord; a note on its own stays in the middle */
     void fanOut(int n) { if (now - togAt > 48 * 55) ntog = 0; togAt = now; if (ntog < 12) together[ntog++] = n; std::sort(together, together + ntog); for (int i = 0; i < ntog; i++) pan(key[together[i]].str, fan(i, ntog)); }
+    bool sliding() const { return slide || k.slide; }
+    bool alive(int n) { return n >= 0 && key[n].str >= 0 && (key[n].down || key[n].until > now) && g[0].now(key[n].str).on; }
+    /* how long the finger takes: a real hand's time, shorter if the notes come quickly or the key is struck hard */
+    double way(double far, float vel) const { return std::min(Guitarist::slideTime(far) * (1.3 - .45 * vel), std::max(.022, .45 * (double)(now - lastAt) / SR)); }
     bool busy(int s, int but) const { for (int n = 0; n < 128; n++) if (n != but && (key[n].down || key[n].kept) && key[n].str == s) return true; return false; }
     bool stringFree(int s) const { for (auto &q : key) if (q.down && q.str == s) return false; return true; }
     /* a string and fret near the hand. What another key still holds is never taken away: if no string is left there, one of the ten others sounds, just like it */
@@ -82,16 +86,16 @@ struct Band {
         else if (n == K_SCRAPE && down) both(0, STRIKE, -1, 0, vel, 5);
     }
     /* keys that were let go while the pedal or F#0 held them */
-    void release() { if (ring || foot) return; for (int n = 0; n < 128; n++) if (key[n].kept) { key[n].kept = false; if (!key[n].down && key[n].str >= 0 && stringFree(key[n].str)) { both(0, DAMP, key[n].str, 0, key[n].art == HARM ? 4.f : 1.f); } } }
+    void release() { if (ring || foot) return; for (int n = 0; n < 128; n++) if (key[n].kept && key[n].until <= now) { key[n].kept = false; key[n].until = 0; if (!key[n].down && key[n].str >= 0 && stringFree(key[n].str)) { both(0, DAMP, key[n].str, 0, key[n].art == HARM ? 4.f : 1.f); } } }
     void pedal(bool d) { foot = d; if (!d) release(); }
-    void on(int n, float vel, int ch) { if (n < 0 || n > 127) return; if (n >= K_SCRAPE && n < K_END) { low(n, true, vel); return; } if (nf < 12) { if (nf == 0) gather = 4; fresh[nf++] = { n, ch, vel }; } }
+    void on(int n, float vel, int ch) { if (n < 0 || n > 127) return; if (n >= K_SCRAPE && n < K_END) { low(n, true, vel); return; } if (nf < 12) { if (nf == 0) gather = sliding() && ntog > 1 && alive(together[0]) ? 12 : 4; fresh[nf++] = { n, ch, vel }; } }
     void off(int n)
     {
         if (n < 0 || n > 127) return; if (n >= K_SCRAPE && n < K_END) { low(n, false, 0); return; } if (nf) begin();
         auto &q = key[n]; if (!q.down) return; q.down = false; if (q.str >= 0) trem[q.str].on = trem[q.str].on && trem[q.str].note != n && trem[q.str].on; if (pattern()) { chordNew = true; return; } if (q.str < 0) return;
-        const int s = q.str; if (n == lastKey) for (int back = 0, m = 0; m < 128; m++) if (key[m].down && key[m].str == s && key[m].order > back) { back = key[m].order; lastKey = m; }
-        if (!stringFree(s)) { if (lastKey != n && key[lastKey].down && key[lastKey].str == s) { both(0, std::fabs(tuned(lastKey) - tuned(n)) > 4.5 ? GLIDE : HAMMER, s, tuned(lastKey), std::max(.4f, lastVel * .7f), key[lastKey].art, 0, key[lastKey].ch); lastNote = tuned(lastKey); } return; }      /* pulled off to the key that is still held */
-        if (ring || foot) { q.kept = true; return; } both(0, DAMP, s, 0, q.art == HARM ? 4.f : 1.f);
+        const int s = q.str; const bool sounded = n == lastKey; if (sounded) for (int back = 0, m = 0; m < 128; m++) if (key[m].down && key[m].str == s && key[m].order > back) { back = key[m].order; lastKey = m; }
+        if (!stringFree(s)) { if (sounded && lastKey != n && key[lastKey].down && key[lastKey].str == s) { const bool sl = sliding() || std::fabs(tuned(lastKey) - tuned(n)) > 4.5; both(0, sl ? GLIDE : HAMMER, s, tuned(lastKey), std::max(.4f, lastVel * .7f), key[lastKey].art, sl ? way(tuned(lastKey) - tuned(n), .8f) : 0, key[lastKey].ch); lastAt = now; lastNote = tuned(lastKey); } return; }      /* pulled off to the key that is still held */
+        if (ring || foot) { q.kept = true; return; } if (sliding() && q.art <= MUTE) { q.kept = true; q.until = now + 48 * 190; lingers = 1; return; } both(0, DAMP, s, 0, q.art == HARM ? 4.f : 1.f);
         if (k.solo && n == lastKey) { int back = 0, m = -1; for (int i = 0; i < 128; i++) if (key[i].down && key[i].order > back) { back = key[i].order; m = i; } if (m >= 0) { auto &h = key[m]; const double note = tuned(m); h.str = place(note, artNow, 0, m); h.art = artNow; if (artNow == TREM) trem[h.str] = { true, m, h.str, h.ch, 0, h.vel, now }; else both(0, PLUCK, h.str, note, h.vel * .8f, artNow, 0, h.ch); lastKey = m; lastNote = note; } }      /* on another string: back to the key that is still held */
     }
     double strokes() const { double best = 60 / bpm / 6; for (int d : { 3, 4, 6, 8, 12, 16 }) if (const double t = 60 / bpm / d; std::fabs(std::log(t / .085)) < std::fabs(std::log(best / .085))) best = t; return best; }      /* the tremolo's pace: the part of a beat that is nearest to a real hand's */
@@ -101,15 +105,23 @@ struct Band {
         const int n = nf; nf = 0; std::sort(fresh, fresh + n, [](const New &a, const New &b) { return a.note < b.note; }); const int art = artNow; if (lowHeld >= 0) lowUsed = true; if (k.solo && n > 1) { fresh[0] = fresh[n - 1]; }
         const int m = k.solo ? 1 : n; if (pattern()) { for (int i = 0; i < n; i++) { auto &q = key[fresh[i].note]; q.down = true; q.str = -1; q.vel = fresh[i].vel; q.order = ++order; q.ch = fresh[i].ch; } chordNew = true; return; }
         unsigned used = 0; if (art == DEAD && m >= 3) { float v = 0; for (int i = 0; i < m; i++) v = std::max(v, fresh[i].vel); strum(true, DEAD, v, 6); }
+        /* a chord slides to the next one as a whole, finger by finger */
+        if (sliding() && !ring && m > 1 && m == ntog && art <= MUTE && now - togAt > 48 * 55) {
+            int from[12]; bool all = true; for (int i = 0; i < m; i++) { const int o = together[i]; from[i] = alive(o) ? key[o].str : -1; all &= from[i] >= 0; for (int j = 0; j < i; j++) all &= from[j] != from[i]; }
+            if (all) {
+                for (int i = 0; i < m; i++) { const int o = together[i]; const double d = tuned(fresh[i].note) - tuned(o); if (std::fabs(d) > .01) both(0, GLIDE, from[i], tuned(fresh[i].note), fresh[i].vel, 0, way(d, fresh[i].vel)); } for (int i = 0; i < m; i++) { auto &o = key[together[i]]; if (!o.down) { o.kept = false; o.until = 0; o.str = -1; } }
+                for (int i = 0; i < m; i++) { auto &q = key[fresh[i].note]; q.down = true; q.kept = false; q.until = 0; q.str = from[i]; q.ch = fresh[i].ch; q.art = art; q.vel = fresh[i].vel; q.order = ++order; lastKey = fresh[i].note; lastNote = tuned(lastKey); lastVel = q.vel; } lastAt = now; ntog = 0; for (int i = 0; i < m; i++) fanOut(fresh[i].note); return;
+            }
+        }
         for (int i = 0; i < m; i++) {
-            const int p = fresh[i].note; const double note = tuned(p); const float vel = fresh[i].vel; auto &q = key[p]; const bool held = lastKey >= 0 && lastKey != p && key[lastKey].down && key[lastKey].str >= 0 && g[0].now(key[lastKey].str).on, bound = m == 1 && held && !ring && (slide || k.solo) && std::fabs(note - lastNote) <= 12.5 && art <= MUTE && note - open(key[lastKey].str) > -.6 && note - open(key[lastKey].str) < FRETS + .4; const double ms = i * (6 + 8 * k.human) * (1.15 - .5 * vel) * (m > 6 ? 5. / (m - 1) : 1.); int s;
-            if (bound && (slide || std::fabs(note - lastNote) > 4.5)) { s = key[lastKey].str; both(ms, GLIDE, s, note, vel); }
+            const int p = fresh[i].note; const double note = tuned(p); const float vel = fresh[i].vel; auto &q = key[p]; const bool sl = sliding(), held = lastKey >= 0 && lastKey != p && alive(lastKey), near = m == 1 && held && !ring && (sl || k.solo) && std::fabs(note - lastNote) <= (sl ? 24.5 : 12.5) && art <= MUTE, bound = near && (sl || (note - open(key[lastKey].str) > -.6 && note - open(key[lastKey].str) < FRETS + .4)); const double ms = i * (6 + 8 * k.human) * (1.15 - .5 * vel) * (m > 6 ? 5. / (m - 1) : 1.); int s;
+            if (bound && (sl || std::fabs(note - lastNote) > 4.5)) { s = key[lastKey].str; both(ms, GLIDE, s, note, vel, 0, way(note - lastNote, vel)); }
             else if (bound && k.solo) { s = key[lastKey].str; both(ms, HAMMER, s, note, std::max(vel, .45f), art, 0, fresh[i].ch); }
             else {
                 s = place(note, art, used, p); used |= 1u << s; if (k.solo && !ring && !foot) for (int t = 0; t < NS; t++) if (t != s) { trem[t].on = false; if (g[0].now(t).on) both(ms, DAMP, t, 0, 1.f); }      /* one note at a time */ if (n == 1 && lastNote > 0 && std::fabs(note - lastNote) > 2.5 && s < 4 && art <= MUTE) both(ms, FINGER, s, 0, (float)std::min(1., std::fabs(note - lastNote) / 9.));
-                if (art == TREM) { trem[s] = { true, p, s, fresh[i].ch, 0, vel, now + (long long)(ms * 48) }; } else if (art == DEAD && m >= 3) trem[s].on = false; else { trem[s].on = false; if (art == DEAD) both(ms, STRIKE, s, 0, vel, r.u() < .5f ? 3 : 4); both(ms, PLUCK, s, note, vel, art, slide ? note - 2 : 0, fresh[i].ch); }
+                if (art == TREM) { trem[s] = { true, p, s, fresh[i].ch, 0, vel, now + (long long)(ms * 48) }; } else if (art == DEAD && m >= 3) trem[s].on = false; else { trem[s].on = false; if (art == DEAD) both(ms, STRIKE, s, 0, vel, r.u() < .5f ? 3 : 4); both(ms, PLUCK, s, note, vel, art, 0, fresh[i].ch); }
             }
-            for (auto &o : key) if (&o != &q && o.str == s && !o.down) o.str = -1; if (q.str >= 0 && q.str != s && (q.down || q.kept) && !busy(q.str, p)) both(ms, DAMP, q.str, 0, 1.f);      /* the same key once more, on another string */ q.down = true; q.kept = false; q.str = s; q.ch = fresh[i].ch; q.art = art; q.vel = vel; q.order = ++order; lastKey = p; lastNote = note; lastVel = vel; fanOut(p);
+            for (auto &o : key) if (&o != &q && o.str == s && !o.down) { o.str = -1; o.kept = false; o.until = 0; } if (q.str >= 0 && q.str != s && (q.down || q.kept) && !busy(q.str, p)) both(ms, DAMP, q.str, 0, 1.f);      /* the same key once more, on another string */ q.down = true; q.kept = false; q.until = 0; q.str = s; q.ch = fresh[i].ch; q.art = art; q.vel = vel; q.order = ++order; lastKey = p; lastNote = note; lastVel = vel; lastAt = now; fanOut(p);
         }
     }
     void strum(bool down, int art, float vel, int most)
@@ -151,11 +163,12 @@ struct Band {
     void render(float *L, float *R)
     {
         for (int n = 0; n < 128; n++) if (const float t = semis ? semis[n] : 0.f; std::fabs(t - scaleWas[n]) > 1e-5f) { float now_[128]; for (int j = 0; j < 128; j++) now_[j] = semis ? semis[j] : 0.f; for (auto &q : g) q.rescale(scaleWas, now_); std::copy(now_, now_ + 128, scaleWas); break; }
+        if (lingers) { lingers = 0; for (auto &q : key) if (q.until) { if (q.until > now) lingers = 1; else { q.until = 0; if (q.kept && !ring && !foot) { q.kept = false; if (!q.down && q.str >= 0 && stringFree(q.str)) both(0, DAMP, q.str, 0, 1.f); } } } }
         if (nf && --gather <= 0) begin(); hand(); lampSlot = k.slotNow;
         for (int s = 0; s < NS; s++) if (auto &t = trem[s]; t.on && (!key[t.note].down || key[t.note].str != s)) t.on = false;      /* nobody holds it any more */
         for (auto &t : trem) if (t.on) { while (t.next <= now + Q) { const float d = t.n & 1 ? .80f : .93f, sw = std::min(1.f, .66f + .012f * (float)t.n); const double ms = std::max(0., (double)(t.next - now) / 48); both(ms, PLUCK, t.str, tuned(t.note), t.vel * d * sw * (1 + .08f * r.b()), OPEN, 0, t.ch); t.n++; t.next += (long long)(SR * strokes() * (1 + .05 * k.human * r.b())); } }
         for (int j = 0; j < Q; j++) {
-            for (int a = 0; a < na;) if (acts[a].t <= now) { const Act c = acts[a]; acts[a] = acts[--na]; auto &q = g[c.who]; switch (c.what) { case PLUCK: struck = now; q.home[c.str] = c.home; q.start(c.note, c.vel, c.art, c.str, false, c.from, c.ch); break; case HAMMER: q.home[c.str] = c.home; q.start(c.note, c.vel, c.art, c.str, true, 0, c.ch); break; case GLIDE: q.slideTo(c.str, c.note); break; case DAMP: q.damp(c.str, c.vel); break; case FINGER: q.finger(c.vel); break; case STRIKE: q.strike(c.art, c.vel, c.str < 0 ? -1 : c.home); break; default: q.hush(); } } else a++;
+            for (int a = 0; a < na;) if (acts[a].t <= now) { const Act c = acts[a]; acts[a] = acts[--na]; auto &q = g[c.who]; switch (c.what) { case PLUCK: struck = now; q.home[c.str] = c.home; q.start(c.note, c.vel, c.art, c.str, false, c.from, c.ch); break; case HAMMER: q.home[c.str] = c.home; q.start(c.note, c.vel, c.art, c.str, true, c.from, c.ch); break; case GLIDE: q.slideTo(c.str, c.note, c.from); break; case DAMP: q.damp(c.str, c.vel); break; case FINGER: q.finger(c.vel); break; case STRIKE: q.strike(c.art, c.vel, c.str < 0 ? -1 : c.home); break; default: q.hush(); } } else a++;
             /* one guitarist stands in the middle; two (DOUBLE) left and right; with SPREAD the notes of a chord are dealt out to both amps */
             dbl += ((k.twice ? 1.f : 0.f) - dbl) * .002f; wide += ((k.twice || k.spread ? 1.f : 0.f) - wide) * .002f; float a[2], b[2]; g[0].tick(a[0], a[1]); g[1].tick(b[0], b[1]); float x[2] = { a[0], a[1] + (b[1] - a[1]) * dbl };
             if (thump > 1e-5f) { const float n = r.b() * thump; const float t = body[1].p(body[0].p(n)); x[0] += t * 1.6f; x[1] += t * 1.6f; thump *= thK; }
@@ -163,7 +176,7 @@ struct Band {
             const float both_ = std::min(dbl, wide), one = 1 - wide, fan_ = wide - both_, near = .93f * both_ + .70f * fan_, far = .10f * both_ + .04f * fan_; float l = y[0] * (near + .74f * one) + y[1] * far * wide, rr = y[1] * near * wide + y[0] * (far + .74f * one); behind.run(l, rr, k.chorus, k.delay, k.hall, both_, both_ + .35f * fan_); L[j] = l; R[j] = rr; now++;
         }
         any = na > 0 || thump > 1e-5f || playing; for (auto &q : g) any |= q.sounds(); const float dead = g[0].shotLevel(); float most[6]; int by[6]; for (int s = 0; s < 6; s++) { most[s] = -1; by[s] = -1; } for (int s = 0; s < NS; s++) if (const auto &w = g[0].now(s); w.on && w.level > most[g[0].home[s]]) { most[g[0].home[s]] = w.level; by[g[0].home[s]] = s; }
-        for (int s = 0; s < 6; s++) { shown[s].loud = std::max(std::max(0.f, most[s]), dead); if (by[s] < 0) shown[s].fret = -1.f; else { const auto &w = g[0].now(by[s]); shown[s].fret = (float)(w.note + g[0].off(w) + g[0].bendNow[w.ch] - OPENS[s]); } }
+        for (int s = 0; s < 6; s++) { shown[s].loud = std::max(std::max(0.f, most[s]), dead); if (by[s] < 0) shown[s].fret = -1.f; else { const auto &w = g[0].now(by[s]); shown[s].fret = std::min(FRETS + 1.f, std::max(0.f, (float)(w.note + g[0].off(w) + g[0].bendNow[w.ch] - OPENS[s]))); } }
     }
 };
 }

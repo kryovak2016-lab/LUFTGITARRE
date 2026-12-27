@@ -69,9 +69,9 @@ void Control::mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDet
 
 const char *Pad::lowName(int i) { static const char *n[] = { "SLIDE", "RING", "STOP", "DOWN", "UP", "KNOCK", "SCRATCH" }; return n[juce::jlimit(0, 6, i)]; }
 Pad::Pad(Panel &p, Kind kd, int w) : kind(kd), which(w), panel(p) { setMouseCursor(juce::MouseCursor::PointingHandCursor); setTitle(kd == PLAY ? shownAs(ART, (float)w) : kd == LOW ? juce::String(lowName(w)) : kd == HAND ? "PATTERN" : "PATTERN " + juce::String(w + 1)); }
-int Pad::param() const { return kind == PLAY ? ART : kind == HAND ? PATTERN : kind == SLOT ? S1 + which : -1; }
+int Pad::param() const { return kind == PLAY ? ART : kind == HAND ? PATTERN : kind == SLOT ? S1 + which : kind == LOW && which == 0 ? SLIDE : -1; }
 juce::String Pad::name() const { if (kind == PLAY) { static const char *n[] = { "OPEN", "MUTE", "HARMONIC", "TREMOLO", "DEAD" }; return n[which]; } return kind == LOW ? juce::String(lowName(which)) : kind == HAND ? juce::String("PATTERN") : shownAs(S1 + which, panel.proc.value(S1 + which)); }
-bool Pad::on() const { auto &b = *panel.proc.band; const int low = panel.proc.lowKeys; if (kind == LOW) return low >> (lg::K_SLIDE - lg::K_OPEN + which) & 1; const bool hand = panel.proc.value(PATTERN) > .5f || (low & (15 << (lg::K_PAT - lg::K_OPEN))); return kind == PLAY ? b.lampArt == which : kind == HAND ? hand : hand && b.lampSlot == which; }
+bool Pad::on() const { auto &b = *panel.proc.band; const int low = panel.proc.lowKeys; if (kind == LOW) return (low >> (lg::K_SLIDE - lg::K_OPEN + which) & 1) || (which == 0 && panel.proc.value(SLIDE) > .5f); const bool hand = panel.proc.value(PATTERN) > .5f || (low & (15 << (lg::K_PAT - lg::K_OPEN))); return kind == PLAY ? b.lampArt == which : kind == HAND ? hand : hand && b.lampSlot == which; }
 bool Pad::hitTest(int x, int y)
 {
     const auto c = getLocalBounds().toFloat().getCentre(); const float u = (float)x + .5f - c.x, v = (float)y + .5f - c.y; if (kind == PLAY || kind == LOW) return std::abs(u) <= 50 && std::abs(v) <= 21;
@@ -96,7 +96,8 @@ void Pad::choose()
 }
 void Pad::mouseDown(const juce::MouseEvent &e)
 {
-    if (kind == LOW) { if (!e.mods.isPopupMenu()) { held = true; panel.proc.fromPanel(juce::MidiMessage::noteOn(1, lg::K_SLIDE + which, .85f)); } return; }
+    if (kind == LOW && which == 0 && !e.mods.isPopupMenu()) { const bool to = panel.proc.value(SLIDE) < .5f; panel.set(SLIDE, to ? 1.0f : 0.0f); panel.say(to ? "SLIDE   ON" : "SLIDE   OFF"); return; }
+    if (kind == LOW && which > 0) { if (!e.mods.isPopupMenu()) { held = true; panel.proc.fromPanel(juce::MidiMessage::noteOn(1, lg::K_SLIDE + which, .85f)); } return; }
     if (e.mods.isPopupMenu()) { swtd::MidiLearn::showMenuFor(*this, panel.proc.param(param())); return; }
     if (kind == SLOT && e.y > getHeight() / 2 + 15) panel.list(*this, S1 + which); else choose();
 }
