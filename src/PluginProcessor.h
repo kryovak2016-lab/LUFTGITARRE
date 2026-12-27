@@ -15,7 +15,7 @@ inline bool ofTheSound(int p) { return p != VOL && p != MPE; }
 inline bool isChoice(int p) { return p <= PICKUP || p >= PATTERN; }
 struct Def { const char *id, *name; float lo, hi, def; };
 inline const Def DEF[NPARAM] = {
-    { "art", "PLAYING", 0, 4, 0 }, { "pickup", "PICKUP", 0, 4, 1 }, { "vol", "VOLUME", -30, 12, 0 }, { "tone", "TONE", 0, 1, 1 }, { "mute", "MUTE", 0, 1, .5f },
+    { "art", "PLAYING", 0, 4, 0 }, { "pickup", "PICKUP", 0, 4, 2 }, { "vol", "VOLUME", -30, 12, 0 }, { "tone", "TONE", 0, 1, 1 }, { "mute", "MUTE", 0, 1, .5f },
     { "fret", "FRET", 0, 12, 5 }, { "noise", "NOISE", 0, 1, .5f }, { "vib", "VIBRATO", 0, 1, 0 }, { "human", "HUMAN", 0, 1, .5f }, { "swing", "SWING", 0, 1, 0 },
     { "comp", "SQUEEZE", 0, 1, 0 }, { "drive", "DRIVE", 0, 1, 0 }, { "gain", "GAIN", 0, 1, .2f }, { "bass", "BASS", 0, 1, .5f }, { "mid", "MIDDLE", 0, 1, .5f }, { "treble", "TREBLE", 0, 1, .5f },
     { "chorus", "CHORUS", 0, 1, 0 }, { "delay", "DELAY", 0, 1, 0 }, { "hall", "HALL", 0, 1, .2f },

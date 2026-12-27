@@ -24,11 +24,11 @@ struct Amp {
     Biq hp, dc, cab[7], eq[3]; Over ov; float drive = .381f, make = 2.75f, sag = 0, g0 = .381f, m0 = 2.75f;
     void prepare(float var)
     {
-        hp.set(Biq::HIGH, 75, .7); dc.set(Biq::HIGH, 30, .7); ov.prepare(); sag = 0; cab[0].set(Biq::HIGH, 72, .8); cab[1].set(Biq::BELL, 117.2 * var, .8, -7.57); cab[2].set(Biq::BELL, 448.2 * var, .7, -7.38); cab[3].set(Biq::BELL, 1307 * var, .8, -8.6); cab[4].set(Biq::LOW, 3906.8 * var, .61); cab[5].set(Biq::LOW, 3906.8 * 1.25 * var, .6); cab[6].set(Biq::HIGHSHELF, 7500, .7, -5);
+        hp.set(Biq::HIGH, 75, .7); dc.set(Biq::HIGH, 30, .7); ov.prepare(); sag = 0; cab[0].set(Biq::HIGH, 72, .8); cab[1].set(Biq::BELL, 117.2 * var, .8, -7.57); cab[2].set(Biq::BELL, 448.2 * var, .7, -7.38); cab[3].set(Biq::BELL, 1307 * var, .8, -8.6); cab[4].set(Biq::LOW, 5000 * var, .61); cab[5].set(Biq::LOW, 6250 * var, .6); cab[6].set(Biq::HIGHSHELF, 7500, .7, -5);
         for (auto &b : cab) b.clear(); for (auto &b : eq) b.clear(); hp.clear(); dc.clear(); stack(.5f, .5f, .5f); drive = g0; make = m0;
     }
     void stack(float b, float m, float t) { eq[0].set(Biq::LOWSHELF, 150, .7, 18 * (b - .5f)); eq[1].set(Biq::BELL, 720, .6, 16 * (m - .5f)); eq[2].set(Biq::HIGHSHELF, 1900, .7, 20 * (t - .5f)); }
-    void gain(float k) { const float d = .118f * std::pow(130.f, k - .2f); g0 = 3.2f * std::max(.03f, d); m0 = 2.75f * std::pow(d / .118f, d > .118f ? -.60f : -.9f); }      /* .2: the clean tone of the examples */
+    void gain(float k) { const float d = .118f * std::pow(130.f, k - .2f); g0 = 3.2f * std::max(.03f, d); m0 = 3.3f * std::pow(d / .118f, d > .118f ? -.70f : -.97f); }      /* .2: the clean tone of the examples */
     float p(float x)
     {
         drive += (g0 - drive) * .0006f; make += (m0 - make) * .0006f; x = hp.p(x) * drive; const float e = std::fabs(x); sag += (e - sag) * (e > sag ? .002f : .00012f); x /= 1 + .035f * sag + .20f * std::max(0.f, sag - .5f);

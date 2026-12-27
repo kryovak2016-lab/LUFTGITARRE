@@ -5,7 +5,7 @@ guitarists, an amp and a neon sign. The low keys change the way of playing while
 
 - Download: https://swtdr34mz-afk.github.io
 - Manual: https://swtdr34mz-afk.github.io/manuals/luftgitarre/
-- The plucked strings come from a free recording: FreePats, "FSBS Electric Guitar (direct)" (CC0),
-  https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html. Palm mutes, harmonics, slides, pickups and the amp are computed from them.
+- The strings are a real guitar with three single coils, recorded for this plugin note by note (`res/tones/`): neck pickup, middle pickup, palm
+  mutes. Harmonics, slides, dead notes, the other pickups and the amp are computed from them.
 
 The code is GPL-3.0-or-later. Fonts: Barlow and Sacramento, SIL Open Font License (`tools/design/fonts/`).

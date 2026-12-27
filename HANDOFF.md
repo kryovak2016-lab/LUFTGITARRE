@@ -1,20 +1,21 @@
 # LUFTGITARRE - Stand 27.12.2026
 
-Erste spielbare Version als PR mit den Labels `test` und `hold` (baut nur Windows). Kein Release ohne Freigabe.
+Erste spielbare Version als PR 1 mit den Labels `test` und `hold` (baut nur Windows). Kein Release ohne Freigabe.
 
 ## Entscheidungen
-- Offener Ton ist abgenommen (Hoerbeispiel 3), nicht mehr aendern. Palm Mute (Hoerbeispiel 4, `dsp/voice.h` Loop) wartet auf ein Urteil beim Spielen.
-- Klangquelle nur FreePats FSBS (CC0). Die Referenzaufnahmen aus der Hoerrunde sind nicht selbst gespielt: nur Massstab, nie ins Repo.
-- Spaeter evtl. eigene Gitarren-Aufnahmen (Mitte-Tonabnehmer, Bund 0/3/7/12, jede Saite; offen, Palm Mute, Extras).
-- Oberflaeche: schwarze Gitarre, mintgruenes Schlagbrett, Gold, eine Leuchtfarbe (Mint). Kein Hersteller-Logo, Kopfplatte nicht im Bild.
+- Klangquelle: die eigene schwarze Gitarre des Auftraggebers (drei Single-Coils), selbst eingespielt am 27.12.2026: mittlerer und Hals-Tonabnehmer,
+  Palm Mutes, Bund 0/3/7/12 auf jeder Saite, leise und hart. Nur die fertige Bank liegt im Repo, die Rohaufnahmen nicht. INIT klingt wie die Aufnahme.
+- Fruehere Referenzaufnahmen waren nicht selbst gespielt: nie ins Repo.
+- Oberflaeche (Bild abgenommen am 27.12.2026): seine Gitarre als Vorlage (weisses Schlagbrett, Gold, dunkles Griffbrett mit abgeplatzter Ecke),
+  schwarzer Grund mit Rauch, Neon in Mint, geflammter Ahorn in Dunkelgruen, Perlmutt, Schildpatt. Kein Markenname, keine Kopfplatte.
 - Funktionen nach dem Prinzip eines bekannten Gitarren-Plugins, aber eigene Muster, eigene Namen, eigene Sounds.
 
 ## Wo was steht
-- `dsp/voice.h` Saiten, Palm Mute, Flageolett; `dsp/board.h` TONE, SQUEEZE, DRIVE, Verstaerker, Raum; `dsp/band.h` Spiellogik, Umschalttasten
-  (MIDI 24-39), Musterhand; `dsp/patterns.h` 16 Muster; `src/` JUCE-Huelle und Panel (1500 x 960).
-- Toene: `python3 tools/sound/bank.py PFAD/ZU/electric-guitar-FSBS-direct` -> `res/tones`.
-- Bilder: `tools/design/guitar.py` und `front.py` (Blender: `pip install bpy`), dann `assets.py RENDERORDNER` -> `res/gui`. Aufrufe stehen in den Dateien.
-- Die alten Abstimm-Skripte stehen in der Git-Geschichte (`sound/`).
+- `dsp/voice.h` Saiten, Tonabnehmer, MUTE, Flageolett; `dsp/board.h` TONE, SQUEEZE, DRIVE, Verstaerker, Raum; `dsp/band.h` Spiellogik,
+  Umschalttasten (MIDI 24-39), Musterhand; `dsp/patterns.h` 16 Muster; `src/` JUCE-Huelle und Panel (1500 x 960).
+- Toene: `python3 tools/sound/bank.py ORDNER` (Open, NECK, PALM MUTES, NOISE.wav) -> `res/tones`. Aendert sich der Verstaerker in `board.h`, die Liste `AMP` dort mitaendern.
+- Bilder: `tools/design/scene.py` (Blender), ein Push auf `art/...` rechnet die Teile aus `now.txt` (Liste `jobs.txt`) auf GitHub, dann `join.py DIR dark.exr a`,
+  `join.py DIR lit.exr b`, `sel0..4`, `smoke.py DIR/smoke.npy`, `assets.py DIR res/gui` (schreibt auch `src/Places.h`).
 
 ## Bauen und testen
 - `cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLG_TOOLS=ON -DLG_FORMATS=VST3` und `cmake --build build --target lg_test`,
@@ -22,10 +23,9 @@ Erste spielbare Version als PR mit den Labels `test` und `hold` (baut nur Window
 - `-DSWTD_STANDARD=ON`: Ziele `StandardTest`, `TuningTest`.
 
 ## Lehren
-- Tonabnehmer-Umrechnung nie mit Rueckkopplung (verschmiert die Impulse). Palm Mute nie mit Filterbaendern aus einem offenen Ton (Marimba),
-  sondern erste Schwingung der Aufnahme in eine Saitenschleife, die pro Umlauf Energie verliert.
-- Keine Datei `strings.h` im Suchpfad: Sie verdeckt die Systemdatei, dann baut JUCE nicht.
+- Palm Mutes nicht nachbauen: aufnehmen. Keine Datei `strings.h` im Suchpfad, sie verdeckt die Systemdatei.
+- Autokorrelation haelt eine Oktave hoeher leicht fuer die leere Saite (bank.py, `strokes`).
 
 ## Naechste Schritte
-1. Urteil ueber Klang und Oberflaeche abwarten (Palm Mutes!).
-2. Danach Release: Label `mac` pruefen, Homepage-Karte, Manual-Seite, Discord-Post ueber den Postboten, `<!-- no-announce -->` in CHANGES.md pruefen.
+1. Urteil ueber Klang und Bedienung der Testversion abwarten.
+2. Danach Release: Label `mac`, Homepage-Karte, Manual-Seite, Discord-Post ueber den Postboten, `<!-- no-announce -->` in CHANGES.md pruefen.
