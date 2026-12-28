@@ -146,7 +146,7 @@ struct Band {
     }
     void step(int i, float swingMs)
     {
-        const auto &p = PATTERNS[k.slot[k.slotNow] % NPAT]; const char c = p.play[i], f = p.force[i]; const float push = 1 + .35f * bendForce, vel = std::min(1.f, std::max(.12f, (.30f + .078f * (float)(f == '.' ? 6 : f - '0')) * push)); const double late = swingMs + (i & 1 ? 1.5 : 0) * k.human + 3 * k.human * r.u();
+        const auto &p = PATTERNS[patternFor(k.slot[k.slotNow])]; const char c = p.play[i], f = p.force[i]; const float push = 1 + .35f * bendForce, vel = std::min(1.f, std::max(.12f, (.30f + .078f * (float)(f == '.' ? 6 : f - '0')) * push)); const double late = swingMs + (i & 1 ? 1.5 : 0) * k.human + 3 * k.human * r.u();
         auto tone = [&](int q, int art) { if (!nchord) return; int o = 0; while (q >= nchord) { q -= nchord; o += 12; } int s = strFor[q]; double note = tone_(q) + o; if (o) { if (note > 85) note -= 12; s = -1; for (int t = 5; t >= 0; t--) { const double fr = note - OPENS[t]; bool taken = false; for (int z = 0; z < nchord; z++) taken |= strFor[z] == t; if (fr >= -.5 && fr <= FRETS && !taken) { s = t; break; } } if (s < 0) s = std::min(5, strFor[nchord - 1]); if (note - OPENS[s] > FRETS || note < OPENS[s]) note = tone_(nchord - 1); } if (art == HARM && note < 62) note += 12; pan(s, fan(q, nchord)); both(late, PLUCK, s, note, vel, art); };
         if (c == '.') return; if (c == '|') { damp(late, .7f); return; }
         if (c >= '0' && c <= '5') tone(c - '0', OPEN); else if (c >= 'a' && c <= 'f') tone(c - 'a', MUTE); else if (c >= 'A' && c <= 'F') tone(c - 'A', HARM); else if (c == 'v' || c == '^') strum(c == 'v', OPEN, vel, 6); else if (c == 'm' || c == 'w') strum(c == 'm', MUTE, vel, 6); else if (c == 'x') strum(!(i & 1), DEAD, vel, 6);

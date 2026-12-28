@@ -128,7 +128,7 @@ Steps::Steps(Panel &p) : panel(p) { setInterceptsMouseClicks(false, false); }
 void Steps::tick() { auto &b = *panel.proc.band; const int s = b.lampStep, t = panel.proc.choice(S1 + juce::jlimit(0, 3, b.lampSlot.load())); if (s != step || t != pat) { step = s; pat = t; repaint(); } }
 void Steps::paint(juce::Graphics &g)
 {
-    const auto &p = lg::PATTERNS[juce::jlimit(0, lg::NPAT - 1, pat)];
+    const auto &p = lg::PATTERNS[lg::patternFor(pat)];
     for (int i = 0; i < lg::STEPS; i++) { const char c = p.play[i], f = p.force[i]; const bool rest = c == '.' || c == '|'; panel.shine(g, *this, Panel::STEP + i, i == step ? 1.0f : rest ? 0.0f : f >= '8' ? .52f : .28f); }
 }
 
@@ -262,10 +262,12 @@ void Panel::paint(juce::Graphics &g)
 void Panel::show(int p) { shown = p; repaint(DISPLAY.expanded(2)); }
 void Panel::say(const juce::String &t, double ms) { note = t; noteEnd = juce::Time::getMillisecondCounterHiRes() + ms; repaint(DISPLAY.expanded(2)); }
 void Panel::set(int p, float v) { auto *q = proc.param(p); const float to = q->convertTo0to1(v); if (std::abs(to - q->getValue()) < 1e-6f) return; swtd::gestureTouch(this, q); q->setValueNotifyingHost(to); }
-void Panel::turn(juce::Component *who, int p, int n) { if (n == 0) return; juce::ignoreUnused(who); const int hi = (int)DEF[p].hi, v = juce::jlimit(0, hi, proc.choice(p) + n); set(p, (float)v); say(shownAs(p, (float)v)); }
+static int seenAs(int p, int v) { return p >= S1 && p <= S4 ? lg::patternFor(v) : v; }
+static bool offered(int p, int v) { return seenAs(p, v) == v; }
+void Panel::turn(juce::Component *who, int p, int n) { if (n == 0) return; juce::ignoreUnused(who); const int hi = (int)DEF[p].hi, to = juce::jlimit(0, hi, seenAs(p, proc.choice(p)) + n), v = offered(p, to) ? to : juce::jlimit(0, hi, to + (n > 0 ? 1 : -1)); set(p, (float)v); say(shownAs(p, (float)v)); }
 void Panel::list(juce::Component &c, int p)
 {
-    juce::PopupMenu m; for (int i = 0; i <= (int)DEF[p].hi; i++) m.addItem(i + 1, shownAs(p, (float)i), true, proc.choice(p) == i); juce::Component::SafePointer<Panel> me(this);
+    juce::PopupMenu m; for (int i = 0; i <= (int)DEF[p].hi; i++) if (offered(p, i)) m.addItem(i + 1, shownAs(p, (float)i), true, seenAs(p, proc.choice(p)) == i); juce::Component::SafePointer<Panel> me(this);
     m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&c), [me, p](int r) { if (me != nullptr && r > 0) { me->set(p, (float)(r - 1)); me->say(shownAs(p, (float)(r - 1))); } });
 }
 /* the row: the built-in sounds, then the player's own */

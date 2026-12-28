@@ -26,6 +26,9 @@ inline const Pattern PATTERNS[] = {
     { "MIRROR BALL",   "0.2.1.3.2.4.3.2.0.2.1.3.2.4.5.3.", "8.6.6.7.6.8.6.5.8.6.6.7.6.8.8.6." },
     { "LAST TRAIN",    "a.a.a.a.a.a.b.c.a.a.a.a.d.c.b.a.", "9.6.8.6.9.6.8.8.9.6.8.6.9.7.7.6." } };
 constexpr int NPAT = 16, STEPS = 32;
+/* ELEVATOR is made of harmonics, and those are not finished yet (Band::ready): it keeps its number for old projects, is in no list, and WET ASPHALT plays in its place */
+constexpr int HIDDEN = 8;
+inline int patternFor(int i) { i = i < 0 ? 0 : i >= NPAT ? NPAT - 1 : i; return i == HIDDEN ? 6 : i; }
 struct Shape { const char *name; int n, at[6]; };      /* what one single key becomes */
 inline const Shape SHAPES[] = { { "AS PLAYED", 1, { 0 } }, { "POWER", 3, { 0, 7, 12 } }, { "MAJOR", 5, { 0, 7, 12, 16, 19 } }, { "MINOR", 5, { 0, 7, 12, 15, 19 } }, { "SUS 2", 5, { 0, 7, 12, 14, 19 } }, { "ADD 9", 5, { 0, 7, 14, 16, 19 } }, { "MINOR 7", 5, { 0, 7, 10, 15, 19 } } };
 constexpr int NSHAPE = 7;

@@ -1,6 +1,7 @@
 # Changes
 
 ## Unreleased
+- The pattern ELEVATOR is made of harmonics, so it takes a break too until those are finished. Where a project or GLASS HOTEL used it, WET ASPHALT plays
 
 ## 1.1
 - Long notes ring out. After the first long note on a string the next ones broke off after two and a half seconds; now every note dies away by itself, as slowly as the real strings do

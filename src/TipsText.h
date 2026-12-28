@@ -7,7 +7,7 @@ static const swtd::TipText kTips[] = {
     { "PALM MUTE", u8"The hand lies on the bridge: short, round, dry. Recorded so, note by note. The MUTE knob on the guitar says how much hand." },
     { "DEAD NOTE", u8"A string held but not pressed down: a click with a pitch. Three keys or more: the pick over all six." },
     { "PATTERN", u8"On: hold a chord and the hand plays a rhythm, in time with the song. The pitch wheel then says how hard it hits. Off: hold a pattern key (C1 to D#1) for a pattern now and then." },
-    { "THE FOUR PATTERNS", u8"Click a plectrum to play its pattern, or press its key. Click its tip for the list of sixteen; the mouse wheel steps through." },
+    { "THE FOUR PATTERNS", u8"Click a plectrum to play its pattern, or press its key. Click its tip for the list; the mouse wheel steps through." },
     { "ONE KEY", u8"What a single key becomes while a pattern plays: only itself, or a whole chord on it. Play more keys and it's your own chord." },
     { "SPEED", u8"The pattern in half, normal or double time." },
     { "PICKUP", u8"The switch on the guitar: neck, middle, bridge and the two places in between. Neck is round, bridge is sharp, in between it's glassy." },

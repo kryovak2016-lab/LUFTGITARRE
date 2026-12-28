@@ -38,7 +38,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "SCRATCH", "The pick over dead strings. B-1 drags its edge along a string." },
     { 'S', "The plectrums", "" },
     { 'R', "PATTERN", "On: hold a chord and the hand plays a rhythm, in time with the song. The pitch wheel then says how hard it hits. Off: hold a pattern key (C1 to D#1) for a pattern now and then." },
-    { 'R', "THE FOUR PATTERNS", "Click one to play it, or press its key. The arrow opens the list of sixteen; the mouse wheel steps through." },
+    { 'R', "THE FOUR PATTERNS", "Click one to play it, or press its key. The arrow opens the list; the mouse wheel steps through." },
     { 'R', "ONE KEY", "What a single key becomes while a pattern plays: only itself, or a whole chord on it. Play more keys and it's your own chord." },
     { 'R', "SPEED", "The pattern in half, normal or double time." },
     { 'S', "Hand", "" },

@@ -4,7 +4,8 @@
 
 ## Offen
 - HARMONIC und TREMOLO sollen spaeter richtig gemacht werden (Wunsch des Auftraggebers), bis dahin aus: `Band::ready()` in `dsp/band.h` (`all` = nur fuer Tests),
-  Schrift und Helligkeit der zwei Felder in `assets.py` (`LOW`, `KEYS`, `write`), Tooltips und Manual-Zeilen (in 1.0 nachlesen). Das Muster ELEVATOR besteht aus Flageoletts.
+  Schrift und Helligkeit der zwei Felder in `assets.py` (`LOW`, `KEYS`, `write`), Tooltips und Manual-Zeilen (in 1.0 nachlesen). Das Muster ELEVATOR besteht aus Flageoletts und ist deshalb auch aus:
+  `HIDDEN`/`patternFor()` in `dsp/patterns.h`; in GLASS HOTEL war es Slot 4 (Wert 8), jetzt 6.
 
 ## Ausklang (Fehler aus 1.0)
 - Nach dem Ende der Aufnahme klingt eine Schleife weiter (`Voice::loop`). `loop.n` muss bei jedem Anschlag auf 0: sonst brach ab dem zweiten langen Ton einer Saite alles

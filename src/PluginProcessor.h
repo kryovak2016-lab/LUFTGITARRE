@@ -28,7 +28,7 @@ inline const std::vector<Preset> &presets()
     static const std::vector<Preset> p {
         { "INIT", {} },
         { "MIDNIGHT TOLL", { { PATTERN, 1 }, { SHAPE, 3 }, { S1, 0 }, { S2, 12 }, { S3, 2 }, { S4, 15 }, { MUTE, .54f }, { COMP, .34f }, { CHORUS, .36f }, { DELAY, .34f }, { HALL, .34f }, { TREBLE, .54f } } },
-        { "GLASS HOTEL", { { PICKUP, 0 }, { NOISE, .35f }, { COMP, .42f }, { CHORUS, .62f }, { DELAY, .42f }, { HALL, .62f }, { VIB, .16f }, { S1, 1 }, { S2, 10 }, { S3, 14 }, { S4, 8 }, { TREBLE, .52f } } },
+        { "GLASS HOTEL", { { PICKUP, 0 }, { NOISE, .35f }, { COMP, .42f }, { CHORUS, .62f }, { DELAY, .42f }, { HALL, .62f }, { VIB, .16f }, { S1, 1 }, { S2, 10 }, { S3, 14 }, { S4, 6 }, { TREBLE, .52f } } },
         { "OPEN ROAD", { { COMP, .34f }, { DRIVE, .28f }, { GAIN, .30f }, { BASS, .47f }, { TREBLE, .53f }, { CHORUS, .36f }, { DELAY, .32f }, { HALL, .34f }, { S1, 0 }, { S2, 12 }, { S3, 2 }, { S4, 15 } } } };
     return p;
 }
