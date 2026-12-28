@@ -7,6 +7,7 @@
 #include "TipsText.h"
 #include "ManualText.h"
 #include "Places.h"
+std::atomic<int> skinIndex { 0 };
 using namespace lg_ui; using namespace lgp; using juce::Colour;
 
 /* the layout is that of tools/design/scene.py */
