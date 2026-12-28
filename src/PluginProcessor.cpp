@@ -10,7 +10,7 @@ juce::String lgp::shownAs(int p, float v)
     const int i = juce::roundToInt(v);
     if (p == ART) { const char *n[] = { "OPEN", "PALM MUTE", "HARMONIC", "TREMOLO", "DEAD NOTE" }; return n[juce::jlimit(0, 4, i)]; }
     if (p == PICKUP) { const char *n[] = { "NECK", "NECK + MIDDLE", "MIDDLE", "MIDDLE + BRIDGE", "BRIDGE" }; return n[juce::jlimit(0, 4, i)]; }
-    if (p >= S1 && p <= S4) return lg::PATTERNS[juce::jlimit(0, lg::NPAT - 1, i)].name;
+    if (p >= S1 && p <= S4) return lg::PATTERNS[lg::patternFor(i)].name;
     if (p == SHAPE) return lg::SHAPES[juce::jlimit(0, lg::NSHAPE - 1, i)].name;
     if (p == SPEED) { const char *n[] = { "HALF TIME", "NORMAL", "DOUBLE TIME" }; return n[juce::jlimit(0, 2, i)]; }
     if (p == SLOT) return juce::String(i + 1);
