@@ -1,6 +1,8 @@
 # Changes
 
 ## Unreleased
+
+## 1.2
 - The pattern ELEVATOR is made of harmonics, so it takes a break too until those are finished. Where a project or GLASS HOTEL used it, WET ASPHALT plays
 
 ## 1.1
