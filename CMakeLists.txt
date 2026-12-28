@@ -117,3 +117,70 @@ endif()
 
 # the plugin standard's checks, the same for all plugins (common/tools): -DSWTD_STANDARD=ON, target StandardTest
 include(common/tools/standard.cmake)
+cmake_minimum_required(VERSION 3.15)
+project(Luftgitarre VERSION 1.2.0)
+
+# Standard JUCE setup (adjust if you use FetchContent or a local JUCE folder)
+include(FetchContent)
+FetchContent_Declare(JUCE
+    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+    GIT_TAG        7.0.9)
+FetchContent_MakeAvailable(JUCE)
+
+juce_add_plugin(Luftgitarre
+    COMPANY_NAME swtdr34mz
+    PLUGIN_MANUFACTURER_CODE Swtd
+    PLUGIN_CODE Lgtr
+    FORMATS VST3 AU LV2 Standalone
+    PRODUCT_NAME "LUFTGITARRE")
+
+set(LG_INCLUDES src dsp)
+target_include_directories(Luftgitarre PRIVATE ${LG_INCLUDES})
+
+# --- SOURCE FILES ---
+# ADDED: src/SkinTheme.cpp to the list
+set(LG_SOURCES src/PluginProcessor.cpp src/PluginEditor.cpp src/SkinTheme.cpp)
+
+# --- BINARY DATA (Images, Fonts, Samples) ---
+file(GLOB LG_DATA CONFIGURE_DEPENDS res/gui/*.jpg res/gui/*.png res/gui/*.ttf)
+list(APPEND LG_DATA res/swtdr34mz-tag.png)
+
+# ADDED: Skins directory for future artwork (Phase 2)
+file(GLOB LG_SKINS CONFIGURE_DEPENDS res/gui/skins/*.png)
+list(APPEND LG_DATA ${LG_SKINS})
+
+file(GLOB LG_NOTES CONFIGURE_DEPENDS res/tones/*.ogg res/tones/*.bin)      # the recorded tones (tools/real/pack.py)
+list(APPEND LG_DATA ${LG_NOTES})
+
+juce_add_binary_data(LGData SOURCES ${LG_DATA})
+
+target_sources(Luftgitarre PRIVATE ${LG_SOURCES})
+
+target_link_libraries(Luftgitarre
+    PRIVATE
+        LGData
+        juce::juce_audio_utils
+        juce::juce_dsp
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_lto_flags
+        juce::juce_recommended_warning_flags)
+
+# the panel as a picture and the plugin's tests, without a DAW
+if(LG_TOOLS)
+    set(LG_TOOL_DEFS
+        JucePlugin_Name="LUFTGITARRE" JucePlugin_IsSynth=1 JucePlugin_WantsMidiInput=1 JucePlugin_ProducesMidiOutput=0
+        JucePlugin_IsMidiEffect=0 JucePlugin_EditorRequiresKeyboardFocus=0
+        JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_USE_OGGVORBIS=1 JUCE_ALSA=0 JUCE_JACK=0 JUCE_DISPLAY_SPLASH_SCREEN=0 JUCE_REPORT_APP_USAGE=0
+        JUCE_USE_XRANDR=0 JUCE_USE_XINERAMA=0 JUCE_USE_XSHM=0 JUCE_USE_XRENDER=0 JUCE_USE_XCURSOR=0
+        JUCE_MODAL_LOOPS_PERMITTED=1)
+        
+    juce_add_binary_data(LGToolData SOURCES ${LG_DATA})
+    
+    foreach(t lg_test)
+        juce_add_console_app(${t} PRODUCT_NAME "${t}")
+        target_sources(${t} PRIVATE tools/${t}.cpp ${LG_SOURCES})
+        target_include_directories(${t} PRIVATE ${LG_INCLUDES})
+        target_compile_definitions(${t} PRIVATE ${LG_TOOL_DEFS})
+        target_link_libraries(${t} PRIVATE LGToolData juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
+    endforeach()
+endif()
